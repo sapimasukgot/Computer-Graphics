@@ -7,6 +7,7 @@ using TMPro;
 
 public static class SceneSetupWizard
 {
+    [MenuItem("Kompgraf/Build Stage 2 Scene (Byan & Actions)")]
     [MenuItem("Kompgraf/Build Stage 1 Scene (3D Pixelated Pine & Mountains)")]
     public static void BuildScene()
     {
@@ -19,19 +20,21 @@ public static class SceneSetupWizard
 
         SetupPineTree(out GameObject treeRoot, out GameObject seedlingModel, out GameObject saplingModel, out GameObject youngTreeModel, out GameObject matureTreeModel, out GameObject felledLogModel);
 
-        ParticleSystem plantParticle = CreateParticleEffect("PlantParticles", new Vector3(0f, 0.2f, 0f), new Color(0.31f, 0.2f, 0.18f), 15);
-        ParticleSystem waterParticle = CreateParticleEffect("WaterParticles", new Vector3(0f, 2.5f, 0f), new Color(0.31f, 0.76f, 0.97f), 25);
-        ParticleSystem chopParticle = CreateParticleEffect("ChopParticles", new Vector3(0f, 0.5f, 0f), new Color(0.55f, 0.43f, 0.39f), 30);
+        SetupByan(out ByanCharacterController byanController);
+
+        ParticleSystem plantParticle = CreatePlantDustEffect("PlantParticles", new Vector3(0f, 0.15f, 0f), new Color(0.35f, 0.24f, 0.18f), 20);
+        ParticleSystem expParticle = CreateExpLevelUpParticleEffect("WaterParticles", new Vector3(0f, 0.25f, 0f), 45);
+        ParticleSystem chopParticle = CreateChopWoodEffect("ChopParticles", new Vector3(0f, 0.55f, 0f), new Color(0.65f, 0.48f, 0.32f), 35);
 
         SetupUI(out Canvas canvas, out Button primaryBtn, out TMP_Text primaryBtnText, out Button axeBtn, out TMP_Text growthText, out GameObject creditsPanel, out Button creditsOpenBtn, out Button creditsCloseBtn, out TMP_Text teamText, out Button exitBtn);
 
         FixEventSystemInputModule();
 
         SetupGameManager(primaryBtn, primaryBtnText, axeBtn, growthText, creditsPanel, creditsOpenBtn, creditsCloseBtn, teamText, exitBtn,
-                         treeRoot.transform, seedlingModel, saplingModel, youngTreeModel, matureTreeModel, felledLogModel,
-                         plantParticle, waterParticle, chopParticle);
+                         treeRoot.transform, seedlingModel, saplingModel, youngTreeModel, matureTreeModel, felledLogModel, byanController,
+                         plantParticle, expParticle, chopParticle);
 
-        EditorUtility.DisplayDialog("Kompgraf Stage 1", "Stage 1 Visuals Updated Successfully!", "OK");
+        EditorUtility.DisplayDialog("Kompgraf Stage 2", "Byan Character & Action Animations Built Successfully!\n\n✓ Natural Clustered Flowers (No Ritual Rings)\n✓ Visible Elevated Tree Trunk & Clear Canopy\n✓ Byan Freely Visible (No Foliage Overlap)\n✓ Clouds Lowered Away from Top Bar\n✓ RPG Level-Up Upward Burst Particle Effect\n✓ Realistic Accelerated Tree Felling Animation", "OK");
     }
 
     [MenuItem("Kompgraf/Fix EventSystem Input Module")]
@@ -68,8 +71,8 @@ public static class SceneSetupWizard
             camObj.AddComponent<AudioListener>();
         }
 
-        cam.transform.position = new Vector3(0f, 3.0f, -6.5f);
-        cam.transform.rotation = Quaternion.Euler(13f, 0f, 0f);
+        cam.transform.position = new Vector3(-0.25f, 2.9f, -6.2f);
+        cam.transform.rotation = Quaternion.Euler(13f, 2f, 0f);
         cam.orthographic = false;
         cam.fieldOfView = 52f;
         cam.nearClipPlane = 0.3f;
@@ -161,49 +164,56 @@ public static class SceneSetupWizard
             UnityEngine.Object.DestroyImmediate(parent.transform.GetChild(0).gameObject);
         }
 
-        Vector3[] bedPositions = new Vector3[]
+        Vector3[] patchCenters = new Vector3[]
         {
-            new Vector3(-2.1f, 0f, 0.3f),
-            new Vector3(2.1f, 0f, 0.2f),
-            new Vector3(-1.3f, 0f, -1.6f),
-            new Vector3(1.3f, 0f, -1.5f)
+            new Vector3(-2.7f, 0f, -0.7f),
+            new Vector3(2.6f, 0f, -0.6f),
+            new Vector3(-3.3f, 0f, 1.2f),
+            new Vector3(3.1f, 0f, 1.0f)
         };
 
         Color[] flowerColors = new Color[]
         {
-            new Color(0.92f, 0.22f, 0.22f),
-            new Color(0.98f, 0.85f, 0.16f),
-            new Color(0.95f, 0.95f, 0.98f),
-            new Color(0.68f, 0.38f, 0.92f)
+            new Color(0.95f, 0.25f, 0.25f),
+            new Color(0.98f, 0.88f, 0.20f),
+            new Color(0.96f, 0.96f, 0.98f),
+            new Color(0.72f, 0.42f, 0.95f),
+            new Color(0.35f, 0.70f, 0.98f)
         };
 
-        Color stemColor = new Color(0.20f, 0.44f, 0.18f);
+        Color stemColor = new Color(0.20f, 0.45f, 0.18f);
         int flowerId = 0;
 
-        foreach (var bedPos in bedPositions)
+        for (int p = 0; p < patchCenters.Length; p++)
         {
-            for (int i = 0; i < 4; i++)
-            {
-                float ox = UnityEngine.Random.Range(-0.35f, 0.35f);
-                float oz = UnityEngine.Random.Range(-0.35f, 0.35f);
-                Vector3 flowerBasePos = bedPos + new Vector3(ox, 0f, oz);
+            Vector3 center = patchCenters[p];
+            int flowerCount = 5;
 
-                GameObject plantObj = new GameObject($"FlowerPlant_{flowerId++}");
+            for (int i = 0; i < flowerCount; i++)
+            {
+                float ox = UnityEngine.Random.Range(-0.55f, 0.55f);
+                float oz = UnityEngine.Random.Range(-0.55f, 0.55f);
+                Vector3 flowerPos = center + new Vector3(ox, 0f, oz);
+
+                float stemHeight = UnityEngine.Random.Range(0.11f, 0.16f);
+                float bloomSize = UnityEngine.Random.Range(0.10f, 0.13f);
+
+                GameObject plantObj = new GameObject($"Flower_{flowerId++}");
                 plantObj.transform.SetParent(parent.transform);
-                plantObj.transform.position = flowerBasePos;
+                plantObj.transform.position = flowerPos;
 
                 GameObject stem = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 stem.name = "Stem";
                 stem.transform.SetParent(plantObj.transform, false);
-                stem.transform.localPosition = new Vector3(0f, 0.07f, 0f);
-                stem.transform.localScale = new Vector3(0.035f, 0.14f, 0.035f);
+                stem.transform.localPosition = new Vector3(0f, stemHeight * 0.5f, 0f);
+                stem.transform.localScale = new Vector3(0.035f, stemHeight, 0.035f);
                 AssignColor(stem, stemColor);
 
                 GameObject bloom = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 bloom.name = "Bloom";
                 bloom.transform.SetParent(plantObj.transform, false);
-                bloom.transform.localPosition = new Vector3(0f, 0.15f, 0f);
-                bloom.transform.localScale = new Vector3(0.12f, 0.06f, 0.12f);
+                bloom.transform.localPosition = new Vector3(0f, stemHeight + bloomSize * 0.4f, 0f);
+                bloom.transform.localScale = new Vector3(bloomSize, bloomSize * 0.55f, bloomSize);
                 AssignColor(bloom, flowerColors[flowerId % flowerColors.Length]);
             }
         }
@@ -285,10 +295,10 @@ public static class SceneSetupWizard
             UnityEngine.Object.DestroyImmediate(parent.transform.GetChild(0).gameObject);
         }
 
-        Color cloudColor = new Color(0.95f, 0.97f, 0.99f, 0.90f);
-        CreateCloudGroup(parent.transform, "Cloud_Left", new Vector3(-16f, 11.5f, 44f), 1.6f, cloudColor);
-        CreateCloudGroup(parent.transform, "Cloud_Center", new Vector3(3f, 12.8f, 48f), 1.9f, cloudColor);
-        CreateCloudGroup(parent.transform, "Cloud_Right", new Vector3(18f, 11.8f, 46f), 1.7f, cloudColor);
+        Color cloudColor = new Color(0.95f, 0.97f, 0.99f, 0.92f);
+        CreateCloudGroup(parent.transform, "Cloud_Left", new Vector3(-17f, 7.6f, 44f), 1.6f, cloudColor);
+        CreateCloudGroup(parent.transform, "Cloud_Center", new Vector3(4f, 8.4f, 48f), 1.8f, cloudColor);
+        CreateCloudGroup(parent.transform, "Cloud_Right", new Vector3(19f, 7.8f, 46f), 1.6f, cloudColor);
     }
 
     private static void CreateCloudGroup(Transform parent, string name, Vector3 pos, float scale, Color color)
@@ -360,11 +370,11 @@ public static class SceneSetupWizard
         GameObject saplingTrunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         saplingTrunk.name = "SaplingTrunk";
         saplingTrunk.transform.SetParent(saplingModel.transform, false);
-        saplingTrunk.transform.localPosition = new Vector3(0f, 0.25f, 0f);
-        saplingTrunk.transform.localScale = new Vector3(0.08f, 0.25f, 0.08f);
+        saplingTrunk.transform.localPosition = new Vector3(0f, 0.28f, 0f);
+        saplingTrunk.transform.localScale = new Vector3(0.09f, 0.28f, 0.09f);
         AssignTextureAndColor(saplingTrunk, barkTex, Color.white, new Vector2(1f, 1f));
 
-        CreatePineTierGameObject("SaplingFoliage", saplingModel.transform, new Vector3(0f, 0.38f, 0f), 0.52f, 0f, 0.65f, 8, 0.15f, foliageTopTex, Color.white);
+        CreatePineTierGameObject("SaplingFoliage", saplingModel.transform, new Vector3(0f, 0.48f, 0f), 0.55f, 0f, 0.70f, 8, 0.15f, foliageTopTex, Color.white);
 
         youngTreeModel = new GameObject("YoungTreeModel");
         youngTreeModel.transform.SetParent(treeRoot.transform, false);
@@ -372,13 +382,13 @@ public static class SceneSetupWizard
         GameObject youngTrunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         youngTrunk.name = "YoungTrunk";
         youngTrunk.transform.SetParent(youngTreeModel.transform, false);
-        youngTrunk.transform.localPosition = new Vector3(0f, 0.45f, 0f);
-        youngTrunk.transform.localScale = new Vector3(0.14f, 0.45f, 0.14f);
+        youngTrunk.transform.localPosition = new Vector3(0f, 0.52f, 0f);
+        youngTrunk.transform.localScale = new Vector3(0.15f, 0.52f, 0.15f);
         AssignTextureAndColor(youngTrunk, barkTex, Color.white, new Vector2(1f, 2f));
 
-        CreatePineTierGameObject("YoungTier1", youngTreeModel.transform, new Vector3(0f, 0.65f, 0f), 0.78f, 0.22f, 0.55f, 8, 0.16f, foliageBaseTex, Color.white);
-        CreatePineTierGameObject("YoungTier2", youngTreeModel.transform, new Vector3(0f, 1.05f, 0f), 0.60f, 0.14f, 0.50f, 8, 0.14f, foliageMidTex, Color.white);
-        CreatePineTierGameObject("YoungTier3", youngTreeModel.transform, new Vector3(0f, 1.40f, 0f), 0.40f, 0f, 0.48f, 8, 0.12f, foliageTopTex, Color.white);
+        CreatePineTierGameObject("YoungTier1", youngTreeModel.transform, new Vector3(0f, 0.85f, 0f), 0.82f, 0.24f, 0.58f, 8, 0.16f, foliageBaseTex, Color.white);
+        CreatePineTierGameObject("YoungTier2", youngTreeModel.transform, new Vector3(0f, 1.25f, 0f), 0.62f, 0.15f, 0.52f, 8, 0.14f, foliageMidTex, Color.white);
+        CreatePineTierGameObject("YoungTier3", youngTreeModel.transform, new Vector3(0f, 1.62f, 0f), 0.42f, 0f, 0.48f, 8, 0.12f, foliageTopTex, Color.white);
 
         matureTreeModel = new GameObject("MatureTreeModel");
         matureTreeModel.transform.SetParent(treeRoot.transform, false);
@@ -386,14 +396,14 @@ public static class SceneSetupWizard
         GameObject matureTrunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         matureTrunk.name = "MatureTrunk";
         matureTrunk.transform.SetParent(matureTreeModel.transform, false);
-        matureTrunk.transform.localPosition = new Vector3(0f, 0.60f, 0f);
-        matureTrunk.transform.localScale = new Vector3(0.20f, 0.60f, 0.20f);
-        AssignTextureAndColor(matureTrunk, barkTex, Color.white, new Vector2(1f, 3f));
+        matureTrunk.transform.localPosition = new Vector3(0f, 0.75f, 0f);
+        matureTrunk.transform.localScale = new Vector3(0.22f, 0.75f, 0.22f);
+        AssignTextureAndColor(matureTrunk, barkTex, Color.white, new Vector2(1f, 3.5f));
 
-        CreatePineTierGameObject("MatureTier1_Base", matureTreeModel.transform, new Vector3(0f, 0.90f, 0f), 1.05f, 0.32f, 0.58f, 10, 0.18f, foliageBaseTex, Color.white);
-        CreatePineTierGameObject("MatureTier2",      matureTreeModel.transform, new Vector3(0f, 1.30f, 0f), 0.85f, 0.22f, 0.52f, 10, 0.16f, foliageMidTex, Color.white);
-        CreatePineTierGameObject("MatureTier3",      matureTreeModel.transform, new Vector3(0f, 1.68f, 0f), 0.65f, 0.14f, 0.48f, 10, 0.14f, foliageMidTex, Color.white);
-        CreatePineTierGameObject("MatureTier4_Apex", matureTreeModel.transform, new Vector3(0f, 2.02f, 0f), 0.42f, 0f, 0.48f, 10, 0.12f, foliageTopTex, Color.white);
+        CreatePineTierGameObject("MatureTier1_Base", matureTreeModel.transform, new Vector3(0f, 1.28f, 0f), 1.10f, 0.35f, 0.65f, 10, 0.16f, foliageBaseTex, Color.white);
+        CreatePineTierGameObject("MatureTier2",      matureTreeModel.transform, new Vector3(0f, 1.72f, 0f), 0.90f, 0.24f, 0.58f, 10, 0.14f, foliageMidTex, Color.white);
+        CreatePineTierGameObject("MatureTier3",      matureTreeModel.transform, new Vector3(0f, 2.12f, 0f), 0.68f, 0.15f, 0.52f, 10, 0.12f, foliageMidTex, Color.white);
+        CreatePineTierGameObject("MatureTier4_Apex", matureTreeModel.transform, new Vector3(0f, 2.48f, 0f), 0.44f, 0f, 0.50f, 10, 0.10f, foliageTopTex, Color.white);
 
         felledLogModel = new GameObject("FelledLogModel");
         felledLogModel.transform.SetParent(treeRoot.transform, false);
@@ -401,20 +411,173 @@ public static class SceneSetupWizard
         GameObject stump = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         stump.name = "CutStump";
         stump.transform.SetParent(felledLogModel.transform, false);
-        stump.transform.localPosition = new Vector3(-0.65f, 0.08f, 0f);
-        stump.transform.localScale = new Vector3(0.24f, 0.08f, 0.24f);
+        stump.transform.localPosition = new Vector3(0f, 0.12f, 0f);
+        stump.transform.localScale = new Vector3(0.26f, 0.12f, 0.26f);
         AssignTextureAndColor(stump, barkTex, Color.white, Vector2.one);
 
         GameObject log = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         log.name = "FelledLog";
         log.transform.SetParent(felledLogModel.transform, false);
-        log.transform.localPosition = new Vector3(0.35f, 0.12f, 0f);
+        log.transform.localPosition = new Vector3(1.10f, 0.13f, 0f);
         log.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-        log.transform.localScale = new Vector3(0.22f, 0.95f, 0.22f);
+        log.transform.localScale = new Vector3(0.24f, 0.90f, 0.24f);
         AssignTextureAndColor(log, barkTex, Color.white, new Vector2(1f, 3f));
 
         treeRoot.transform.localScale = Vector3.zero;
         treeRoot.SetActive(false);
+    }
+
+    private static void SetupByan(out ByanCharacterController byanController)
+    {
+        GameObject existingByan = GameObject.Find("ByanCharacter");
+        if (existingByan != null)
+        {
+            UnityEngine.Object.DestroyImmediate(existingByan);
+        }
+
+        GameObject byanObj = new GameObject("ByanCharacter");
+        byanObj.transform.position = new Vector3(-2.0f, 0f, -0.85f);
+        byanObj.transform.rotation = Quaternion.Euler(0f, 42f, 0f);
+        byanObj.transform.localScale = new Vector3(0.95f, 0.95f, 0.95f);
+
+        byanController = byanObj.AddComponent<ByanCharacterController>();
+
+        Color kokoGreen = new Color(0.14f, 0.48f, 0.22f);
+        Color skinColor = new Color(0.96f, 0.78f, 0.62f);
+        Color peciDark = new Color(0.11f, 0.11f, 0.12f);
+        Color slacksColor = new Color(0.18f, 0.22f, 0.26f);
+        Color eyeColor = new Color(0.10f, 0.10f, 0.12f);
+
+        GameObject torso = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        torso.name = "Torso";
+        torso.transform.SetParent(byanObj.transform, false);
+        torso.transform.localPosition = new Vector3(0f, 0.65f, 0f);
+        torso.transform.localScale = new Vector3(0.44f, 0.52f, 0.24f);
+        AssignColor(torso, kokoGreen);
+
+        GameObject collar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        collar.name = "CollarAccent";
+        collar.transform.SetParent(torso.transform, false);
+        collar.transform.localPosition = new Vector3(0f, 0.42f, 0.13f);
+        collar.transform.localScale = new Vector3(0.18f, 0.12f, 0.04f);
+        AssignColor(collar, new Color(0.92f, 0.94f, 0.92f));
+
+        GameObject head = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        head.name = "Head";
+        head.transform.SetParent(byanObj.transform, false);
+        head.transform.localPosition = new Vector3(0f, 1.08f, 0f);
+        head.transform.localScale = new Vector3(0.28f, 0.28f, 0.28f);
+        AssignColor(head, skinColor);
+
+        GameObject peci = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        peci.name = "Peci";
+        peci.transform.SetParent(head.transform, false);
+        peci.transform.localPosition = new Vector3(0f, 0.18f, 0f);
+        peci.transform.localScale = new Vector3(1.06f, 0.42f, 1.06f);
+        AssignColor(peci, peciDark);
+
+        GameObject eyeL = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        eyeL.name = "EyeL";
+        eyeL.transform.SetParent(head.transform, false);
+        eyeL.transform.localPosition = new Vector3(-0.25f, -0.05f, 0.51f);
+        eyeL.transform.localScale = new Vector3(0.14f, 0.18f, 0.04f);
+        AssignColor(eyeL, eyeColor);
+
+        GameObject eyeR = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        eyeR.name = "EyeR";
+        eyeR.transform.SetParent(head.transform, false);
+        eyeR.transform.localPosition = new Vector3(0.25f, -0.05f, 0.51f);
+        eyeR.transform.localScale = new Vector3(0.14f, 0.18f, 0.04f);
+        AssignColor(eyeR, eyeColor);
+
+        GameObject leftArmPivot = new GameObject("LeftArmPivot");
+        leftArmPivot.transform.SetParent(byanObj.transform, false);
+        leftArmPivot.transform.localPosition = new Vector3(-0.29f, 0.86f, 0f);
+
+        GameObject leftSleeve = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        leftSleeve.name = "LeftSleeve";
+        leftSleeve.transform.SetParent(leftArmPivot.transform, false);
+        leftSleeve.transform.localPosition = new Vector3(0f, -0.14f, 0f);
+        leftSleeve.transform.localScale = new Vector3(0.12f, 0.26f, 0.12f);
+        AssignColor(leftSleeve, kokoGreen);
+
+        GameObject leftHand = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        leftHand.name = "LeftHand";
+        leftHand.transform.SetParent(leftArmPivot.transform, false);
+        leftHand.transform.localPosition = new Vector3(0f, -0.32f, 0f);
+        leftHand.transform.localScale = new Vector3(0.09f, 0.10f, 0.09f);
+        AssignColor(leftHand, skinColor);
+
+        GameObject rightArmPivot = new GameObject("RightArmPivot");
+        rightArmPivot.transform.SetParent(byanObj.transform, false);
+        rightArmPivot.transform.localPosition = new Vector3(0.29f, 0.86f, 0f);
+
+        GameObject rightSleeve = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        rightSleeve.name = "RightSleeve";
+        rightSleeve.transform.SetParent(rightArmPivot.transform, false);
+        rightSleeve.transform.localPosition = new Vector3(0f, -0.14f, 0f);
+        rightSleeve.transform.localScale = new Vector3(0.12f, 0.26f, 0.12f);
+        AssignColor(rightSleeve, kokoGreen);
+
+        GameObject rightHand = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        rightHand.name = "RightHand";
+        rightHand.transform.SetParent(rightArmPivot.transform, false);
+        rightHand.transform.localPosition = new Vector3(0f, -0.32f, 0f);
+        rightHand.transform.localScale = new Vector3(0.09f, 0.10f, 0.09f);
+        AssignColor(rightHand, skinColor);
+
+        GameObject waterCan = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        waterCan.name = "WateringCanProp";
+        waterCan.transform.SetParent(rightArmPivot.transform, false);
+        waterCan.transform.localPosition = new Vector3(0.05f, -0.38f, 0.18f);
+        waterCan.transform.localRotation = Quaternion.Euler(0f, 0f, 0f);
+        waterCan.transform.localScale = new Vector3(0.18f, 0.14f, 0.18f);
+        AssignColor(waterCan, new Color(0.26f, 0.54f, 0.72f));
+        waterCan.SetActive(false);
+
+        GameObject axe = new GameObject("AxeProp");
+        axe.transform.SetParent(rightArmPivot.transform, false);
+        axe.transform.localPosition = new Vector3(0.08f, -0.28f, 0.15f);
+
+        GameObject axeHandle = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        axeHandle.name = "Handle";
+        axeHandle.transform.SetParent(axe.transform, false);
+        axeHandle.transform.localPosition = new Vector3(0f, -0.05f, 0f);
+        axeHandle.transform.localScale = new Vector3(0.04f, 0.35f, 0.04f);
+        AssignColor(axeHandle, new Color(0.38f, 0.24f, 0.16f));
+
+        GameObject axeHead = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        axeHead.name = "AxeBlade";
+        axeHead.transform.SetParent(axe.transform, false);
+        axeHead.transform.localPosition = new Vector3(0f, 0.22f, 0.08f);
+        axeHead.transform.localScale = new Vector3(0.06f, 0.12f, 0.18f);
+        AssignColor(axeHead, new Color(0.68f, 0.74f, 0.78f));
+        axe.SetActive(false);
+
+        GameObject leftLeg = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        leftLeg.name = "LeftLeg";
+        leftLeg.transform.SetParent(byanObj.transform, false);
+        leftLeg.transform.localPosition = new Vector3(-0.12f, 0.20f, 0f);
+        leftLeg.transform.localScale = new Vector3(0.15f, 0.38f, 0.16f);
+        AssignColor(leftLeg, slacksColor);
+
+        GameObject rightLeg = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        rightLeg.name = "RightLeg";
+        rightLeg.transform.SetParent(byanObj.transform, false);
+        rightLeg.transform.localPosition = new Vector3(0.12f, 0.20f, 0f);
+        rightLeg.transform.localScale = new Vector3(0.15f, 0.38f, 0.16f);
+        AssignColor(rightLeg, slacksColor);
+
+        SerializedObject so = new SerializedObject(byanController);
+        so.FindProperty("headTransform").objectReferenceValue = head.transform;
+        so.FindProperty("torsoTransform").objectReferenceValue = torso.transform;
+        so.FindProperty("leftArmPivot").objectReferenceValue = leftArmPivot.transform;
+        so.FindProperty("rightArmPivot").objectReferenceValue = rightArmPivot.transform;
+        so.FindProperty("leftLegTransform").objectReferenceValue = leftLeg.transform;
+        so.FindProperty("rightLegTransform").objectReferenceValue = rightLeg.transform;
+        so.FindProperty("wateringCanProp").objectReferenceValue = waterCan;
+        so.FindProperty("axeProp").objectReferenceValue = axe;
+        so.ApplyModifiedProperties();
     }
 
     private static GameObject CreatePineTierGameObject(string name, Transform parent, Vector3 localPos, float bottomRadius, float topRadius, float height, int segments, float skirtDrop, Texture2D tex, Color tint)
@@ -445,7 +608,7 @@ public static class SceneSetupWizard
         return obj;
     }
 
-    private static ParticleSystem CreateParticleEffect(string name, Vector3 pos, Color color, int burstCount)
+    private static ParticleSystem CreatePlantDustEffect(string name, Vector3 pos, Color color, int burstCount)
     {
         GameObject obj = GameObject.Find(name);
         if (obj == null)
@@ -464,8 +627,8 @@ public static class SceneSetupWizard
         main.duration = 0.5f;
         main.loop = false;
         main.startLifetime = 0.5f;
-        main.startSpeed = 2f;
-        main.startSize = 0.15f;
+        main.startSpeed = 1.8f;
+        main.startSize = 0.12f;
         main.startColor = color;
         main.playOnAwake = false;
 
@@ -475,7 +638,80 @@ public static class SceneSetupWizard
 
         var shape = ps.shape;
         shape.shapeType = ParticleSystemShapeType.Sphere;
-        shape.radius = 0.3f;
+        shape.radius = 0.25f;
+
+        return ps;
+    }
+
+    private static ParticleSystem CreateExpLevelUpParticleEffect(string name, Vector3 pos, int burstCount)
+    {
+        GameObject obj = GameObject.Find(name);
+        if (obj == null)
+        {
+            obj = new GameObject(name);
+        }
+
+        obj.transform.position = pos;
+        ParticleSystem ps = obj.GetComponent<ParticleSystem>();
+        if (ps == null)
+        {
+            ps = obj.AddComponent<ParticleSystem>();
+        }
+
+        var main = ps.main;
+        main.duration = 0.85f;
+        main.loop = false;
+        main.startLifetime = 0.85f;
+        main.startSpeed = 3.8f;
+        main.startSize = 0.16f;
+        main.startColor = new Color(0.98f, 0.88f, 0.22f);
+        main.gravityModifier = -0.1f;
+        main.playOnAwake = false;
+
+        var emission = ps.emission;
+        emission.rateOverTime = 0f;
+        emission.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0f, burstCount) });
+
+        var shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Cone;
+        shape.angle = 24f;
+        shape.radius = 0.35f;
+        shape.rotation = new Vector3(-90f, 0f, 0f);
+
+        return ps;
+    }
+
+    private static ParticleSystem CreateChopWoodEffect(string name, Vector3 pos, Color color, int burstCount)
+    {
+        GameObject obj = GameObject.Find(name);
+        if (obj == null)
+        {
+            obj = new GameObject(name);
+        }
+
+        obj.transform.position = pos;
+        ParticleSystem ps = obj.GetComponent<ParticleSystem>();
+        if (ps == null)
+        {
+            ps = obj.AddComponent<ParticleSystem>();
+        }
+
+        var main = ps.main;
+        main.duration = 0.5f;
+        main.loop = false;
+        main.startLifetime = 0.55f;
+        main.startSpeed = 2.6f;
+        main.startSize = 0.14f;
+        main.startColor = color;
+        main.playOnAwake = false;
+
+        var emission = ps.emission;
+        emission.rateOverTime = 0f;
+        emission.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0f, burstCount) });
+
+        var shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Sphere;
+        shape.radius = 0.25f;
 
         return ps;
     }
@@ -532,7 +768,7 @@ public static class SceneSetupWizard
         titleRt.anchoredPosition = new Vector2(0f, 0f);
         titleRt.sizeDelta = new Vector2(520f, 50f);
         TMP_Text titleText = titleObj.AddComponent<TextMeshProUGUI>();
-        titleText.text = "Edukasi Pohon Cemara [3D Pixel]";
+        titleText.text = "Edukasi Pohon Cemara Bersama Byan";
         titleText.fontSize = 28;
         titleText.fontStyle = FontStyles.Bold;
         titleText.color = Color.white;
@@ -546,7 +782,7 @@ public static class SceneSetupWizard
         growthRt.anchoredPosition = new Vector2(0f, 0f);
         growthRt.sizeDelta = new Vector2(480f, 45f);
         growthText = growthObj.AddComponent<TextMeshProUGUI>();
-        growthText.text = "Stage: Empty Plot (0/3)";
+        growthText.text = "Tahap: Siap Menanam (0/3)";
         growthText.fontSize = 22;
         growthText.alignment = TextAlignmentOptions.Center;
         growthText.color = new Color(0.82f, 0.95f, 0.82f);
@@ -569,10 +805,10 @@ public static class SceneSetupWizard
         hlg.childControlWidth = false;
         hlg.childControlHeight = false;
 
-        primaryBtn = CreateUIButton(dock.transform, "PrimaryActionButton", "Seed", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200f, 64f), new Color(0.18f, 0.49f, 0.2f));
+        primaryBtn = CreateUIButton(dock.transform, "PrimaryActionButton", "Tanam", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200f, 64f), new Color(0.18f, 0.49f, 0.2f));
         primaryBtnText = primaryBtn.GetComponentInChildren<TMP_Text>();
 
-        axeBtn = CreateUIButton(dock.transform, "AxeActionButton", "Axe", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200f, 64f), new Color(0.78f, 0.16f, 0.16f));
+        axeBtn = CreateUIButton(dock.transform, "AxeActionButton", "Tebang", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200f, 64f), new Color(0.78f, 0.16f, 0.16f));
         axeBtn.interactable = false;
 
         creditsPanel = new GameObject("CreditsPanel", typeof(RectTransform));
@@ -666,7 +902,8 @@ public static class SceneSetupWizard
     private static void SetupGameManager(Button primaryBtn, TMP_Text primaryBtnText, Button axeBtn, TMP_Text growthText,
                                          GameObject creditsPanel, Button creditsOpenBtn, Button creditsCloseBtn, TMP_Text teamText, Button exitBtn,
                                          Transform treeRoot, GameObject seedlingModel, GameObject saplingModel, GameObject youngTreeModel, GameObject matureTreeModel, GameObject felledLogModel,
-                                         ParticleSystem plantPs, ParticleSystem waterPs, ParticleSystem chopPs)
+                                         ByanCharacterController byanController,
+                                         ParticleSystem plantPs, ParticleSystem expPs, ParticleSystem chopPs)
     {
         GameObject gmObj = GameObject.Find("GameManager");
         if (gmObj == null)
@@ -700,6 +937,7 @@ public static class SceneSetupWizard
 
         SerializedObject simSo = new SerializedObject(simMgr);
         simSo.FindProperty("uiManager").objectReferenceValue = uiMgr;
+        simSo.FindProperty("byanCharacter").objectReferenceValue = byanController;
         simSo.FindProperty("primaryActionButton").objectReferenceValue = primaryBtn;
         simSo.FindProperty("axeActionButton").objectReferenceValue = axeBtn;
         simSo.FindProperty("treeRoot").objectReferenceValue = treeRoot;
@@ -709,7 +947,7 @@ public static class SceneSetupWizard
         simSo.FindProperty("matureTreeModel").objectReferenceValue = matureTreeModel;
         simSo.FindProperty("felledLogModel").objectReferenceValue = felledLogModel;
         simSo.FindProperty("plantParticle").objectReferenceValue = plantPs;
-        simSo.FindProperty("waterParticle").objectReferenceValue = waterPs;
+        simSo.FindProperty("waterParticle").objectReferenceValue = expPs;
         simSo.FindProperty("chopParticle").objectReferenceValue = chopPs;
         simSo.ApplyModifiedProperties();
     }
