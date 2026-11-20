@@ -10,7 +10,8 @@ public class TreeSimulationManager : MonoBehaviour
         Seedling,
         Stage1,
         Stage2,
-        MaxGrown
+        MaxGrown,
+        Felled
     }
 
     [Header("Simulation References")]
@@ -24,12 +25,13 @@ public class TreeSimulationManager : MonoBehaviour
     [SerializeField] private GameObject saplingModel;
     [SerializeField] private GameObject youngTreeModel;
     [SerializeField] private GameObject matureTreeModel;
+    [SerializeField] private GameObject felledLogModel;
 
     [Header("Growth Scales")]
-    [SerializeField] private Vector3 seedlingScale = new Vector3(0.3f, 0.3f, 0.3f);
-    [SerializeField] private Vector3 stage1Scale = new Vector3(0.65f, 0.65f, 0.65f);
-    [SerializeField] private Vector3 stage2Scale = new Vector3(1.0f, 1.0f, 1.0f);
-    [SerializeField] private Vector3 maxGrownScale = new Vector3(1.5f, 1.5f, 1.5f);
+    [SerializeField] private Vector3 seedlingScale = new Vector3(0.5f, 0.5f, 0.5f);
+    [SerializeField] private Vector3 stage1Scale = new Vector3(0.8f, 0.8f, 0.8f);
+    [SerializeField] private Vector3 stage2Scale = new Vector3(1.1f, 1.1f, 1.1f);
+    [SerializeField] private Vector3 maxGrownScale = new Vector3(1.4f, 1.4f, 1.4f);
     [SerializeField] private float transitionDuration = 0.5f;
 
     [Header("Particle Effects")]
@@ -65,7 +67,7 @@ public class TreeSimulationManager : MonoBehaviour
 
     public void OnPrimaryActionButtonClicked()
     {
-        if (currentStage == TreeState.Empty)
+        if (currentStage == TreeState.Empty || currentStage == TreeState.Felled)
         {
             PlantSeed();
         }
@@ -77,7 +79,7 @@ public class TreeSimulationManager : MonoBehaviour
 
     public void OnAxeButtonClicked()
     {
-        if (currentStage == TreeState.Empty)
+        if (currentStage == TreeState.Empty || currentStage == TreeState.Felled)
         {
             return;
         }
@@ -85,7 +87,7 @@ public class TreeSimulationManager : MonoBehaviour
         ChopTree();
     }
 
-    private void PlantSeed()
+    public void PlantSeed()
     {
         currentStage = TreeState.Seedling;
         currentWaterCount = 0;
@@ -94,6 +96,7 @@ public class TreeSimulationManager : MonoBehaviour
         {
             treeRoot.gameObject.SetActive(true);
             treeRoot.localScale = Vector3.zero;
+            treeRoot.localRotation = Quaternion.identity;
             StartScaleAnimation(seedlingScale);
         }
 
@@ -112,9 +115,9 @@ public class TreeSimulationManager : MonoBehaviour
         }
     }
 
-    private void WaterTree()
+    public void WaterTree()
     {
-        if (currentStage == TreeState.MaxGrown || currentStage == TreeState.Empty)
+        if (currentStage == TreeState.MaxGrown || currentStage == TreeState.Empty || currentStage == TreeState.Felled)
         {
             return;
         }
@@ -134,21 +137,21 @@ public class TreeSimulationManager : MonoBehaviour
             case 1:
                 currentStage = TreeState.Stage1;
                 targetScale = stage1Scale;
-                stageName = "Sapling";
+                stageName = "Sapling (Tunas Cemara)";
                 ActivateStageModel(1);
                 break;
 
             case 2:
                 currentStage = TreeState.Stage2;
                 targetScale = stage2Scale;
-                stageName = "Young Tree";
+                stageName = "Young Pine (Batang Kecil)";
                 ActivateStageModel(2);
                 break;
 
             default:
                 currentStage = TreeState.MaxGrown;
                 targetScale = maxGrownScale;
-                stageName = "Mature Tree";
+                stageName = "Mature Pine (Cemara Dewasa)";
                 ActivateStageModel(3);
                 break;
         }
@@ -170,14 +173,14 @@ public class TreeSimulationManager : MonoBehaviour
         }
     }
 
-    private void ChopTree()
+    public void ChopTree()
     {
         if (chopParticle != null)
         {
             chopParticle.Play();
         }
 
-        currentStage = TreeState.Empty;
+        currentStage = TreeState.Felled;
         currentWaterCount = 0;
 
         if (currentAnimationCoroutine != null)
@@ -187,7 +190,7 @@ public class TreeSimulationManager : MonoBehaviour
 
         if (treeRoot != null)
         {
-            currentAnimationCoroutine = StartCoroutine(AnimateChop(treeRoot, transitionDuration));
+            currentAnimationCoroutine = StartCoroutine(AnimateChopWithLog(treeRoot, transitionDuration));
         }
         else
         {
@@ -196,13 +199,13 @@ public class TreeSimulationManager : MonoBehaviour
 
         if (uiManager != null)
         {
-            uiManager.SetPrimaryButton("Seed", true);
+            uiManager.SetPrimaryButton("Plant Again", true);
             uiManager.SetAxeButton(false);
-            uiManager.UpdateGrowthProgress(0, MaxWaterCount, "Empty Plot");
+            uiManager.UpdateGrowthProgress(0, MaxWaterCount, "Felled Log (Panen)");
         }
     }
 
-    private void ResetToEmpty()
+    public void ResetToEmpty()
     {
         currentStage = TreeState.Empty;
         currentWaterCount = 0;
@@ -210,6 +213,7 @@ public class TreeSimulationManager : MonoBehaviour
         if (treeRoot != null)
         {
             treeRoot.localScale = Vector3.zero;
+            treeRoot.localRotation = Quaternion.identity;
             treeRoot.gameObject.SetActive(false);
         }
 
@@ -223,7 +227,7 @@ public class TreeSimulationManager : MonoBehaviour
         }
     }
 
-    private void ActivateStageModel(int stageIndex)
+    public void ActivateStageModel(int stageIndex)
     {
         if (seedlingModel != null)
         {
@@ -243,6 +247,11 @@ public class TreeSimulationManager : MonoBehaviour
         if (matureTreeModel != null)
         {
             matureTreeModel.SetActive(stageIndex == 3);
+        }
+
+        if (felledLogModel != null)
+        {
+            felledLogModel.SetActive(stageIndex == 4);
         }
     }
 
@@ -279,25 +288,26 @@ public class TreeSimulationManager : MonoBehaviour
         currentAnimationCoroutine = null;
     }
 
-    private IEnumerator AnimateChop(Transform target, float duration)
+    private IEnumerator AnimateChopWithLog(Transform target, float duration)
     {
         Vector3 initialScale = target.localScale;
         Quaternion initialRotation = target.localRotation;
-        Quaternion targetRotation = initialRotation * Quaternion.Euler(0f, 0f, 70f);
+        Quaternion targetRotation = initialRotation * Quaternion.Euler(0f, 0f, 75f);
         float elapsed = 0f;
 
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
             float progress = Mathf.Clamp01(elapsed / duration);
-            target.localScale = Vector3.Lerp(initialScale, Vector3.zero, progress);
             target.localRotation = Quaternion.Slerp(initialRotation, targetRotation, progress);
             yield return null;
         }
 
-        target.localScale = Vector3.zero;
-        target.localRotation = initialRotation;
-        target.gameObject.SetActive(false);
+        // Switch visual from standing mature tree to felled log on the ground
+        ActivateStageModel(4);
+        target.localRotation = Quaternion.identity;
+        target.localScale = Vector3.one;
+
         currentAnimationCoroutine = null;
     }
 }
