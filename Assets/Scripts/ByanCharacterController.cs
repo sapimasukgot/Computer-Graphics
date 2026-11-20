@@ -306,7 +306,7 @@ public class ByanCharacterController : MonoBehaviour
 
         ResetPose();
 
-        yield return new WaitForSeconds(0.2f);
+        yield return new WaitForSeconds(1.0f);
         yield return StartCoroutine(CelebrateRoutine(4));
 
         onCelebratedCallback?.Invoke();

@@ -34,7 +34,7 @@ public static class SceneSetupWizard
                          treeRoot.transform, seedlingModel, saplingModel, youngTreeModel, matureTreeModel, felledLogModel, byanController,
                          plantParticle, expParticle, chopParticle);
 
-        EditorUtility.DisplayDialog("Kompgraf Stage 2", "Byan Character & Action Animations Built Successfully!\n\n✓ Natural Clustered Flowers (No Ritual Rings)\n✓ Visible Elevated Tree Trunk & Clear Canopy\n✓ Byan Freely Visible (No Foliage Overlap)\n✓ Clouds Lowered Away from Top Bar\n✓ RPG Level-Up Upward Burst Particle Effect\n✓ Realistic Accelerated Tree Felling Animation", "OK");
+        EditorUtility.DisplayDialog("Kompgraf Stage 2", "Byan Character & Action Animations Built Successfully!\n\n✓ Natural Clustered Flowers (No Ritual Rings)\n✓ Visible Elevated Tree Trunk & Clear Canopy\n✓ Byan Freely Visible (No Foliage Overlap)\n✓ Clouds Lowered Away from Top Bar\n✓ Fixed Particle Materials (No Magenta Pink)\n✓ Natural Rightward Tree Felling with Ground Bounce", "OK");
     }
 
     [MenuItem("Kompgraf/Fix EventSystem Input Module")]
@@ -411,16 +411,16 @@ public static class SceneSetupWizard
         GameObject stump = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         stump.name = "CutStump";
         stump.transform.SetParent(felledLogModel.transform, false);
-        stump.transform.localPosition = new Vector3(0f, 0.12f, 0f);
-        stump.transform.localScale = new Vector3(0.26f, 0.12f, 0.26f);
+        stump.transform.localPosition = new Vector3(0f, 0.08f, 0f);
+        stump.transform.localScale = new Vector3(0.24f, 0.08f, 0.24f);
         AssignTextureAndColor(stump, barkTex, Color.white, Vector2.one);
 
         GameObject log = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         log.name = "FelledLog";
         log.transform.SetParent(felledLogModel.transform, false);
-        log.transform.localPosition = new Vector3(1.10f, 0.13f, 0f);
+        log.transform.localPosition = new Vector3(1.10f, 0.12f, 0f);
         log.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-        log.transform.localScale = new Vector3(0.24f, 0.90f, 0.24f);
+        log.transform.localScale = new Vector3(0.22f, 0.90f, 0.22f);
         AssignTextureAndColor(log, barkTex, Color.white, new Vector2(1f, 3f));
 
         treeRoot.transform.localScale = Vector3.zero;
@@ -640,6 +640,7 @@ public static class SceneSetupWizard
         shape.shapeType = ParticleSystemShapeType.Sphere;
         shape.radius = 0.25f;
 
+        AssignParticleMaterial(ps, color);
         return ps;
     }
 
@@ -678,6 +679,7 @@ public static class SceneSetupWizard
         shape.radius = 0.35f;
         shape.rotation = new Vector3(-90f, 0f, 0f);
 
+        AssignParticleMaterial(ps, new Color(0.98f, 0.88f, 0.22f));
         return ps;
     }
 
@@ -713,7 +715,21 @@ public static class SceneSetupWizard
         shape.shapeType = ParticleSystemShapeType.Sphere;
         shape.radius = 0.25f;
 
+        AssignParticleMaterial(ps, color);
         return ps;
+    }
+
+    private static void AssignParticleMaterial(ParticleSystem ps, Color color)
+    {
+        ParticleSystemRenderer psr = ps.GetComponent<ParticleSystemRenderer>();
+        if (psr == null) return;
+
+        Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit") 
+                     ?? Shader.Find("Universal Render Pipeline/Unlit") 
+                     ?? Shader.Find("Sprites/Default");
+        Material mat = new Material(shader);
+        mat.color = color;
+        psr.sharedMaterial = mat;
     }
 
     private static void SetupUI(out Canvas canvas, out Button primaryBtn, out TMP_Text primaryBtnText, out Button axeBtn, out TMP_Text growthText, out GameObject creditsPanel, out Button creditsOpenBtn, out Button creditsCloseBtn, out TMP_Text teamText, out Button exitBtn)
