@@ -7,16 +7,18 @@ using TMPro;
 
 public static class SceneSetupWizard
 {
+    [MenuItem("Kompgraf/Build Stage 3 Scene (Day-Night Cycle)")]
     [MenuItem("Kompgraf/Build Stage 2 Scene (Byan & Actions)")]
     [MenuItem("Kompgraf/Build Stage 1 Scene (3D Pixelated Pine & Mountains)")]
     public static void BuildScene()
     {
-        SetupCamera();
-        SetupLighting();
+        SetupCamera(out Camera mainCam);
+        SetupLighting(out Light dirLight);
         SetupGroundAndMeadow();
         SetupMidgroundHills();
         SetupClouds();
         SetupMountains();
+        SetupStars(out GameObject starField);
 
         SetupPineTree(out GameObject treeRoot, out GameObject seedlingModel, out GameObject saplingModel, out GameObject youngTreeModel, out GameObject matureTreeModel, out GameObject felledLogModel);
 
@@ -26,15 +28,20 @@ public static class SceneSetupWizard
         ParticleSystem expParticle = CreateExpLevelUpParticleEffect("WaterParticles", new Vector3(0f, 0.25f, 0f), 45);
         ParticleSystem chopParticle = CreateChopWoodEffect("ChopParticles", new Vector3(0f, 0.55f, 0f), new Color(0.65f, 0.48f, 0.32f), 35);
 
-        SetupUI(out Canvas canvas, out Button primaryBtn, out TMP_Text primaryBtnText, out Button axeBtn, out TMP_Text growthText, out GameObject creditsPanel, out Button creditsOpenBtn, out Button creditsCloseBtn, out TMP_Text teamText, out Button exitBtn);
+        SetupUI(out Canvas canvas, out Button primaryBtn, out TMP_Text primaryBtnText, out Button axeBtn, out TMP_Text growthText,
+                out Button timeCycleBtn, out TMP_Text timeCycleBtnText,
+                out GameObject creditsPanel, out Button creditsOpenBtn, out Button creditsCloseBtn, out TMP_Text teamText, out Button exitBtn);
 
         FixEventSystemInputModule();
 
-        SetupGameManager(primaryBtn, primaryBtnText, axeBtn, growthText, creditsPanel, creditsOpenBtn, creditsCloseBtn, teamText, exitBtn,
+        SetupGameManager(primaryBtn, primaryBtnText, axeBtn, growthText,
+                         timeCycleBtn, timeCycleBtnText,
+                         creditsPanel, creditsOpenBtn, creditsCloseBtn, teamText, exitBtn,
                          treeRoot.transform, seedlingModel, saplingModel, youngTreeModel, matureTreeModel, felledLogModel, byanController,
-                         plantParticle, expParticle, chopParticle);
+                         plantParticle, expParticle, chopParticle,
+                         dirLight, mainCam, starField);
 
-        EditorUtility.DisplayDialog("Kompgraf Stage 2", "Byan Character & Action Animations Built Successfully!\n\n✓ Natural Clustered Flowers (No Ritual Rings)\n✓ Visible Elevated Tree Trunk & Clear Canopy\n✓ Byan Freely Visible (No Foliage Overlap)\n✓ Clouds Lowered Away from Top Bar\n✓ Fixed Particle Materials (No Magenta Pink)\n✓ Natural Rightward Tree Felling with Ground Bounce", "OK");
+        EditorUtility.DisplayDialog("Kompgraf Stage 3", "Stage 3 (Day-Night Cycle) Built Successfully!\n\n✓ Dynamic Sun & Moon Orbit (Directional Light)\n✓ Smooth Dawn - Noon - Sunset - Night Sky Transitions\n✓ Pixel Starfield with Shimmering Twinkle\n✓ Interactive Time Cycle Button on Top Bar\n✓ Realtime Pixel Shadows & Fog Blending", "OK");
     }
 
     [MenuItem("Kompgraf/Fix EventSystem Input Module")]
@@ -60,9 +67,9 @@ public static class SceneSetupWizard
         }
     }
 
-    private static void SetupCamera()
+    private static void SetupCamera(out Camera cam)
     {
-        Camera cam = Camera.main;
+        cam = Camera.main;
         if (cam == null)
         {
             GameObject camObj = new GameObject("Main Camera");
@@ -103,10 +110,10 @@ public static class SceneSetupWizard
         RenderSettings.fogColor = new Color(0.28f, 0.48f, 0.60f);
     }
 
-    private static void SetupLighting()
+    private static void SetupLighting(out Light dirLight)
     {
         Light[] lights = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
-        Light dirLight = null;
+        dirLight = null;
 
         for (int i = 0; i < lights.Length; i++)
         {
@@ -331,6 +338,39 @@ public static class SceneSetupWizard
             block.transform.localScale = blockScales[i] * scale;
             AssignColor(block, color);
         }
+    }
+
+    private static void SetupStars(out GameObject starField)
+    {
+        starField = GameObject.Find("PixelStarField");
+        if (starField == null)
+        {
+            starField = new GameObject("PixelStarField");
+        }
+        while (starField.transform.childCount > 0)
+        {
+            UnityEngine.Object.DestroyImmediate(starField.transform.GetChild(0).gameObject);
+        }
+
+        Color starColor = new Color(0.96f, 0.98f, 1.0f);
+        int starCount = 45;
+
+        for (int i = 0; i < starCount; i++)
+        {
+            GameObject star = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            star.name = $"Star_{i}";
+            star.transform.SetParent(starField.transform);
+            float sx = UnityEngine.Random.Range(-36f, 36f);
+            float sy = UnityEngine.Random.Range(10.5f, 25f);
+            float sz = UnityEngine.Random.Range(44f, 82f);
+            float size = UnityEngine.Random.Range(0.18f, 0.28f);
+
+            star.transform.position = new Vector3(sx, sy, sz);
+            star.transform.localScale = new Vector3(size, size, size);
+            AssignColor(star, starColor);
+        }
+
+        starField.SetActive(false);
     }
 
     private static void SetupPineTree(out GameObject treeRoot, out GameObject seedlingModel, out GameObject saplingModel, out GameObject youngTreeModel, out GameObject matureTreeModel, out GameObject felledLogModel)
@@ -732,7 +772,9 @@ public static class SceneSetupWizard
         psr.sharedMaterial = mat;
     }
 
-    private static void SetupUI(out Canvas canvas, out Button primaryBtn, out TMP_Text primaryBtnText, out Button axeBtn, out TMP_Text growthText, out GameObject creditsPanel, out Button creditsOpenBtn, out Button creditsCloseBtn, out TMP_Text teamText, out Button exitBtn)
+    private static void SetupUI(out Canvas canvas, out Button primaryBtn, out TMP_Text primaryBtnText, out Button axeBtn, out TMP_Text growthText,
+                                out Button timeCycleBtn, out TMP_Text timeCycleBtnText,
+                                out GameObject creditsPanel, out Button creditsOpenBtn, out Button creditsCloseBtn, out TMP_Text teamText, out Button exitBtn)
     {
         GameObject canvasObj = GameObject.Find("Canvas");
         if (canvasObj == null)
@@ -782,7 +824,7 @@ public static class SceneSetupWizard
         titleRt.anchorMax = new Vector2(0f, 0.5f);
         titleRt.pivot = new Vector2(0f, 0.5f);
         titleRt.anchoredPosition = new Vector2(0f, 0f);
-        titleRt.sizeDelta = new Vector2(520f, 50f);
+        titleRt.sizeDelta = new Vector2(500f, 50f);
         TMP_Text titleText = titleObj.AddComponent<TextMeshProUGUI>();
         titleText.text = "Edukasi Pohon Cemara Bersama Byan";
         titleText.fontSize = 28;
@@ -795,13 +837,17 @@ public static class SceneSetupWizard
         growthRt.anchorMin = new Vector2(0.5f, 0.5f);
         growthRt.anchorMax = new Vector2(0.5f, 0.5f);
         growthRt.pivot = new Vector2(0.5f, 0.5f);
-        growthRt.anchoredPosition = new Vector2(0f, 0f);
-        growthRt.sizeDelta = new Vector2(480f, 45f);
+        growthRt.anchoredPosition = new Vector2(-60f, 0f);
+        growthRt.sizeDelta = new Vector2(440f, 45f);
         growthText = growthObj.AddComponent<TextMeshProUGUI>();
         growthText.text = "Tahap: Siap Menanam (0/3)";
         growthText.fontSize = 22;
         growthText.alignment = TextAlignmentOptions.Center;
         growthText.color = new Color(0.82f, 0.95f, 0.82f);
+
+        timeCycleBtn = CreateUIButton(topBar.transform, "TimeCycleButton", "Siang [Auto]", new Vector2(1f, 0.5f), new Vector2(-320f, 0f), new Vector2(150f, 48f), new Color(0.18f, 0.28f, 0.42f));
+        timeCycleBtnText = timeCycleBtn.GetComponentInChildren<TMP_Text>();
+        timeCycleBtnText.fontSize = 17;
 
         creditsOpenBtn = CreateUIButton(topBar.transform, "CreditsButton", "Credits", new Vector2(1f, 0.5f), new Vector2(-160f, 0f), new Vector2(130f, 48f), new Color(0.18f, 0.28f, 0.32f));
         exitBtn = CreateUIButton(topBar.transform, "ExitButton", "Exit", new Vector2(1f, 0.5f), new Vector2(-20f, 0f), new Vector2(120f, 48f), new Color(0.28f, 0.38f, 0.44f));
@@ -916,10 +962,12 @@ public static class SceneSetupWizard
     }
 
     private static void SetupGameManager(Button primaryBtn, TMP_Text primaryBtnText, Button axeBtn, TMP_Text growthText,
+                                         Button timeCycleBtn, TMP_Text timeCycleBtnText,
                                          GameObject creditsPanel, Button creditsOpenBtn, Button creditsCloseBtn, TMP_Text teamText, Button exitBtn,
                                          Transform treeRoot, GameObject seedlingModel, GameObject saplingModel, GameObject youngTreeModel, GameObject matureTreeModel, GameObject felledLogModel,
                                          ByanCharacterController byanController,
-                                         ParticleSystem plantPs, ParticleSystem expPs, ParticleSystem chopPs)
+                                         ParticleSystem plantPs, ParticleSystem expPs, ParticleSystem chopPs,
+                                         Light dirLight, Camera mainCam, GameObject starField)
     {
         GameObject gmObj = GameObject.Find("GameManager");
         if (gmObj == null)
@@ -933,6 +981,18 @@ public static class SceneSetupWizard
             simMgr = gmObj.AddComponent<TreeSimulationManager>();
         }
 
+        DayNightCycleManager dayNightMgr = gmObj.GetComponent<DayNightCycleManager>();
+        if (dayNightMgr == null)
+        {
+            dayNightMgr = gmObj.AddComponent<DayNightCycleManager>();
+        }
+
+        SerializedObject dayNightSo = new SerializedObject(dayNightMgr);
+        dayNightSo.FindProperty("directionalLight").objectReferenceValue = dirLight;
+        dayNightSo.FindProperty("targetCamera").objectReferenceValue = mainCam;
+        dayNightSo.FindProperty("starField").objectReferenceValue = starField;
+        dayNightSo.ApplyModifiedProperties();
+
         UIManager uiMgr = gmObj.GetComponent<UIManager>();
         if (uiMgr == null)
         {
@@ -944,6 +1004,9 @@ public static class SceneSetupWizard
         uiSo.FindProperty("primaryActionButtonText").objectReferenceValue = primaryBtnText;
         uiSo.FindProperty("axeActionButton").objectReferenceValue = axeBtn;
         uiSo.FindProperty("growthProgressText").objectReferenceValue = growthText;
+        uiSo.FindProperty("timeCycleButton").objectReferenceValue = timeCycleBtn;
+        uiSo.FindProperty("timeCycleButtonText").objectReferenceValue = timeCycleBtnText;
+        uiSo.FindProperty("dayNightManager").objectReferenceValue = dayNightMgr;
         uiSo.FindProperty("creditsPanel").objectReferenceValue = creditsPanel;
         uiSo.FindProperty("creditsOpenButton").objectReferenceValue = creditsOpenBtn;
         uiSo.FindProperty("creditsCloseButton").objectReferenceValue = creditsCloseBtn;
