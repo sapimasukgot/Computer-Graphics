@@ -14,12 +14,10 @@ public class TreeSimulationManager : MonoBehaviour
         Felled
     }
 
-    [Header("Simulation References")]
     [SerializeField] private UIManager uiManager;
     [SerializeField] private Button primaryActionButton;
     [SerializeField] private Button axeActionButton;
 
-    [Header("Tree Objects and Transforms")]
     [SerializeField] private Transform treeRoot;
     [SerializeField] private GameObject seedlingModel;
     [SerializeField] private GameObject saplingModel;
@@ -27,14 +25,12 @@ public class TreeSimulationManager : MonoBehaviour
     [SerializeField] private GameObject matureTreeModel;
     [SerializeField] private GameObject felledLogModel;
 
-    [Header("Growth Scales")]
     [SerializeField] private Vector3 seedlingScale = new Vector3(0.5f, 0.5f, 0.5f);
     [SerializeField] private Vector3 stage1Scale = new Vector3(0.8f, 0.8f, 0.8f);
     [SerializeField] private Vector3 stage2Scale = new Vector3(1.1f, 1.1f, 1.1f);
-    [SerializeField] private Vector3 maxGrownScale = new Vector3(1.4f, 1.4f, 1.4f);
+    [SerializeField] private Vector3 maxGrownScale = new Vector3(1.35f, 1.35f, 1.35f);
     [SerializeField] private float transitionDuration = 0.5f;
 
-    [Header("Particle Effects")]
     [SerializeField] private ParticleSystem plantParticle;
     [SerializeField] private ParticleSystem waterParticle;
     [SerializeField] private ParticleSystem chopParticle;
@@ -303,7 +299,6 @@ public class TreeSimulationManager : MonoBehaviour
             yield return null;
         }
 
-        // Switch visual from standing mature tree to felled log on the ground
         ActivateStageModel(4);
         target.localRotation = Quaternion.identity;
         target.localScale = Vector3.one;

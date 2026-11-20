@@ -2,19 +2,10 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-/// <summary>
-/// Native URP 3D Pixelated / Retro Low-Resolution Controller.
-/// Uses URP's built-in RenderScale downsampling with Point Filtering (nearest neighbor)
-/// for zero-overhead, 100% artifact-free, rock-solid retro 3D pixel visuals.
-/// </summary>
 [ExecuteAlways]
 public class PixelationCamera : MonoBehaviour
 {
-    [Header("Retro Pixelation Settings (URP Native)")]
-    [Tooltip("Enable 3D Pixelated Retro rendering")]
     [SerializeField] private bool enablePixelation = true;
-
-    [Tooltip("Internal render resolution scale (0.5 = crisp retro indie look)")]
     [Range(0.1f, 1.0f)]
     [SerializeField] private float pixelScale = 0.5f;
 
@@ -90,7 +81,7 @@ public class PixelationCamera : MonoBehaviour
             }
             if (cam.cullingMask == 0)
             {
-                cam.cullingMask = ~0; // Render all layers
+                cam.cullingMask = ~0;
             }
             if (cam.clearFlags == CameraClearFlags.Nothing)
             {

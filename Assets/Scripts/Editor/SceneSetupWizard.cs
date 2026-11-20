@@ -13,6 +13,7 @@ public static class SceneSetupWizard
         SetupCamera();
         SetupLighting();
         SetupGroundAndMeadow();
+        SetupMidgroundHills();
         SetupClouds();
         SetupMountains();
 
@@ -30,14 +31,7 @@ public static class SceneSetupWizard
                          treeRoot.transform, seedlingModel, saplingModel, youngTreeModel, matureTreeModel, felledLogModel,
                          plantParticle, waterParticle, chopParticle);
 
-        EditorUtility.DisplayDialog("Kompgraf Stage 1 Overhaul",
-            "Scene Overhauled with True Pixel-Art Textures!\n\n" +
-            "✓ Alpine Mountain Panorama with Dithered Snow\n" +
-            "✓ Elegant, Proportionate 4-Tier Pine Tree\n" +
-            "✓ Authentic Pixel Textures: Grass, Bark, Needles & Soil\n" +
-            "✓ Floating Pixel Clouds & Natural Meadow Clusters\n" +
-            "✓ Crisp 0.5x Native URP Pixel Scale\n\n" +
-            "Press Play to test the new authentic visuals!", "OK");
+        EditorUtility.DisplayDialog("Kompgraf Stage 1", "Stage 1 Visuals Updated Successfully!", "OK");
     }
 
     [MenuItem("Kompgraf/Fix EventSystem Input Module")]
@@ -74,13 +68,14 @@ public static class SceneSetupWizard
             camObj.AddComponent<AudioListener>();
         }
 
-        // Clean cinematic angle: balanced distance, beautiful horizon framing
-        cam.transform.position = new Vector3(0f, 3.0f, -6.6f);
-        cam.transform.rotation = Quaternion.Euler(14f, 0f, 0f);
+        cam.transform.position = new Vector3(0f, 3.0f, -6.5f);
+        cam.transform.rotation = Quaternion.Euler(13f, 0f, 0f);
         cam.orthographic = false;
-        cam.fieldOfView = 54f;
+        cam.fieldOfView = 52f;
+        cam.nearClipPlane = 0.3f;
+        cam.farClipPlane = 250f;
         cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.backgroundColor = new Color(0.28f, 0.50f, 0.62f); // Retro Alpine Sky
+        cam.backgroundColor = new Color(0.28f, 0.48f, 0.60f);
         cam.cullingMask = ~0;
         cam.targetTexture = null;
 
@@ -95,14 +90,14 @@ public static class SceneSetupWizard
             pixelCam = cam.gameObject.AddComponent<PixelationCamera>();
         }
         pixelCam.EnablePixelation = true;
-        pixelCam.PixelScale = 0.5f; // Crisp retro pixel scale
+        pixelCam.PixelScale = 0.55f;
         pixelCam.ApplyPixelation();
 
-        // Atmospheric Depth Fog
         RenderSettings.fog = true;
-        RenderSettings.fogMode = FogMode.Exponential;
-        RenderSettings.fogColor = new Color(0.32f, 0.52f, 0.63f);
-        RenderSettings.fogDensity = 0.007f;
+        RenderSettings.fogMode = FogMode.Linear;
+        RenderSettings.fogStartDistance = 25f;
+        RenderSettings.fogEndDistance = 90f;
+        RenderSettings.fogColor = new Color(0.28f, 0.48f, 0.60f);
     }
 
     private static void SetupLighting()
@@ -126,7 +121,7 @@ public static class SceneSetupWizard
             dirLight.type = LightType.Directional;
         }
 
-        dirLight.transform.rotation = Quaternion.Euler(46f, -32f, 0f);
+        dirLight.transform.rotation = Quaternion.Euler(42f, -30f, 0f);
         dirLight.color = new Color(1f, 0.98f, 0.92f);
         dirLight.intensity = 1.35f;
         dirLight.shadows = LightShadows.Soft;
@@ -134,31 +129,28 @@ public static class SceneSetupWizard
 
     private static void SetupGroundAndMeadow()
     {
-        // 1. Meadow Ground Plane with Tiled Pixel Grass
         GameObject ground = GameObject.Find("GroundPlane");
         if (ground == null)
         {
             ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "GroundPlane";
         }
-        ground.transform.position = new Vector3(0f, -0.05f, 0f);
-        ground.transform.localScale = new Vector3(6f, 1f, 6f);
+        ground.transform.position = new Vector3(0f, -0.05f, 25f);
+        ground.transform.localScale = new Vector3(15f, 1f, 15f);
         Texture2D grassTex = PixelTextureGenerator.CreateGrassTexture();
-        AssignTextureAndColor(ground, grassTex, Color.white, new Vector2(10f, 10f));
+        AssignTextureAndColor(ground, grassTex, Color.white, new Vector2(30f, 30f));
 
-        // 2. Soil Plot with Pixel Soil Texture
         GameObject soil = GameObject.Find("SoilPlot");
         if (soil == null)
         {
             soil = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             soil.name = "SoilPlot";
         }
-        soil.transform.position = new Vector3(0f, 0.05f, 0f);
-        soil.transform.localScale = new Vector3(2.4f, 0.08f, 2.4f);
+        soil.transform.position = new Vector3(0f, 0.005f, 0f);
+        soil.transform.localScale = new Vector3(2.3f, 0.015f, 2.3f);
         Texture2D soilTex = PixelTextureGenerator.CreateSoilTexture();
-        AssignTextureAndColor(soil, soilTex, Color.white, new Vector2(3f, 3f));
+        AssignTextureAndColor(soil, soilTex, Color.white, new Vector2(2f, 2f));
 
-        // 3. Meadow Details: Handcrafted Natural Clusters
         GameObject parent = GameObject.Find("FlowersAndFoliage");
         if (parent == null)
         {
@@ -169,53 +161,116 @@ public static class SceneSetupWizard
             UnityEngine.Object.DestroyImmediate(parent.transform.GetChild(0).gameObject);
         }
 
-        // Natural wildflower clusters on the left and right flanks
-        Vector3[] clusterCenters = new Vector3[]
+        Vector3[] bedPositions = new Vector3[]
         {
-            new Vector3(-2.2f, 0.05f, 0.4f),
-            new Vector3(2.1f, 0.05f, 0.3f),
-            new Vector3(0.3f, 0.05f, -1.9f),
-            new Vector3(-1.4f, 0.05f, -1.5f),
-            new Vector3(1.6f, 0.05f, -1.4f)
+            new Vector3(-2.1f, 0f, 0.3f),
+            new Vector3(2.1f, 0f, 0.2f),
+            new Vector3(-1.3f, 0f, -1.6f),
+            new Vector3(1.3f, 0f, -1.5f)
         };
 
         Color[] flowerColors = new Color[]
         {
-            new Color(0.92f, 0.24f, 0.24f), // Poppy Red
-            new Color(0.98f, 0.84f, 0.18f), // Dandelion Yellow
-            new Color(0.95f, 0.95f, 0.98f), // Daisy White
-            new Color(0.70f, 0.42f, 0.92f)  // Alpine Bluebell
+            new Color(0.92f, 0.22f, 0.22f),
+            new Color(0.98f, 0.85f, 0.16f),
+            new Color(0.95f, 0.95f, 0.98f),
+            new Color(0.68f, 0.38f, 0.92f)
         };
 
-        int count = 0;
-        foreach (var center in clusterCenters)
+        Color stemColor = new Color(0.20f, 0.44f, 0.18f);
+        int flowerId = 0;
+
+        foreach (var bedPos in bedPositions)
         {
             for (int i = 0; i < 4; i++)
             {
-                Vector3 offset = new Vector3(UnityEngine.Random.Range(-0.35f, 0.35f), 0f, UnityEngine.Random.Range(-0.35f, 0.35f));
-                GameObject flower = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                flower.name = $"Flower_{count++}";
-                flower.transform.SetParent(parent.transform);
-                flower.transform.position = center + offset;
-                flower.transform.localScale = new Vector3(0.09f, 0.12f, 0.09f);
-                flower.transform.rotation = Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 90f), 0f);
-                AssignColor(flower, flowerColors[count % flowerColors.Length]);
+                float ox = UnityEngine.Random.Range(-0.35f, 0.35f);
+                float oz = UnityEngine.Random.Range(-0.35f, 0.35f);
+                Vector3 flowerBasePos = bedPos + new Vector3(ox, 0f, oz);
+
+                GameObject plantObj = new GameObject($"FlowerPlant_{flowerId++}");
+                plantObj.transform.SetParent(parent.transform);
+                plantObj.transform.position = flowerBasePos;
+
+                GameObject stem = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                stem.name = "Stem";
+                stem.transform.SetParent(plantObj.transform, false);
+                stem.transform.localPosition = new Vector3(0f, 0.07f, 0f);
+                stem.transform.localScale = new Vector3(0.035f, 0.14f, 0.035f);
+                AssignColor(stem, stemColor);
+
+                GameObject bloom = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                bloom.name = "Bloom";
+                bloom.transform.SetParent(plantObj.transform, false);
+                bloom.transform.localPosition = new Vector3(0f, 0.15f, 0f);
+                bloom.transform.localScale = new Vector3(0.12f, 0.06f, 0.12f);
+                AssignColor(bloom, flowerColors[flowerId % flowerColors.Length]);
             }
         }
+    }
 
-        // Little Gray Meadow Stones
-        for (int i = 0; i < 6; i++)
+    private static void SetupMidgroundHills()
+    {
+        GameObject parent = GameObject.Find("MidgroundHills");
+        if (parent == null)
         {
-            float angle = (i * 60f + 25f) * Mathf.Deg2Rad;
-            Vector3 pos = new Vector3(Mathf.Cos(angle) * 1.55f, 0.04f, Mathf.Sin(angle) * 1.55f);
-            GameObject stone = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            stone.name = $"Pebble_{i}";
-            stone.transform.SetParent(parent.transform);
-            stone.transform.position = pos;
-            stone.transform.localScale = new Vector3(0.16f, 0.06f, 0.14f);
-            stone.transform.rotation = Quaternion.Euler(0f, angle * Mathf.Rad2Deg, 0f);
-            AssignColor(stone, new Color(0.42f, 0.46f, 0.48f));
+            parent = new GameObject("MidgroundHills");
         }
+        while (parent.transform.childCount > 0)
+        {
+            UnityEngine.Object.DestroyImmediate(parent.transform.GetChild(0).gameObject);
+        }
+
+        Color hillDark = new Color(0.15f, 0.28f, 0.18f);
+        Color hillMid = new Color(0.18f, 0.32f, 0.21f);
+
+        CreateHill(parent.transform, "Hill_Left", new Vector3(-18f, -1.0f, 32f), new Vector3(32f, 5.0f, 20f), hillDark);
+        CreateHill(parent.transform, "Hill_Right", new Vector3(19f, -1.0f, 34f), new Vector3(34f, 5.5f, 22f), hillDark);
+        CreateHill(parent.transform, "Hill_Center", new Vector3(0f, -2.0f, 42f), new Vector3(40f, 4.5f, 24f), hillMid);
+    }
+
+    private static void CreateHill(Transform parent, string name, Vector3 pos, Vector3 scale, Color color)
+    {
+        GameObject hill = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        hill.name = name;
+        hill.transform.SetParent(parent);
+        hill.transform.position = pos;
+        hill.transform.localScale = scale;
+        AssignColor(hill, color);
+    }
+
+    private static void SetupMountains()
+    {
+        GameObject parent = GameObject.Find("MountainBackdrop");
+        if (parent == null)
+        {
+            parent = new GameObject("MountainBackdrop");
+        }
+        while (parent.transform.childCount > 0)
+        {
+            UnityEngine.Object.DestroyImmediate(parent.transform.GetChild(0).gameObject);
+        }
+
+        Texture2D mountainTex = PixelTextureGenerator.CreateMountainTexture();
+
+        CreateTexturedMountain(parent.transform, "Mountain_CenterTall", new Vector3(2f, 0f, 75f), 58f, 32f, 32f, mountainTex);
+        CreateTexturedMountain(parent.transform, "Mountain_Left", new Vector3(-34f, 0f, 70f), 45f, 28f, 24f, mountainTex);
+        CreateTexturedMountain(parent.transform, "Mountain_Right", new Vector3(38f, 0f, 72f), 48f, 30f, 26f, mountainTex);
+        CreateTexturedMountain(parent.transform, "Mountain_FarLeft", new Vector3(-68f, 0f, 85f), 52f, 30f, 22f, mountainTex);
+        CreateTexturedMountain(parent.transform, "Mountain_FarRight", new Vector3(70f, 0f, 85f), 54f, 30f, 23f, mountainTex);
+    }
+
+    private static void CreateTexturedMountain(Transform parent, string name, Vector3 pos, float width, float depth, float height, Texture2D tex)
+    {
+        GameObject obj = new GameObject(name);
+        obj.transform.SetParent(parent);
+        obj.transform.position = pos;
+
+        MeshFilter mf = obj.AddComponent<MeshFilter>();
+        mf.sharedMesh = ProceduralMeshHelper.CreateMountainMesh(width, depth, height, 8);
+
+        obj.AddComponent<MeshRenderer>();
+        AssignTextureAndColor(obj, tex, Color.white, Vector2.one);
     }
 
     private static void SetupClouds()
@@ -230,10 +285,10 @@ public static class SceneSetupWizard
             UnityEngine.Object.DestroyImmediate(parent.transform.GetChild(0).gameObject);
         }
 
-        Color cloudColor = new Color(0.95f, 0.97f, 0.99f, 0.92f);
-        CreateCloudGroup(parent.transform, "Cloud_Left", new Vector3(-8.5f, 6.0f, 15f), 1.0f, cloudColor);
-        CreateCloudGroup(parent.transform, "Cloud_Center", new Vector3(1.2f, 7.0f, 18f), 1.3f, cloudColor);
-        CreateCloudGroup(parent.transform, "Cloud_Right", new Vector3(9.0f, 6.2f, 16f), 1.1f, cloudColor);
+        Color cloudColor = new Color(0.95f, 0.97f, 0.99f, 0.90f);
+        CreateCloudGroup(parent.transform, "Cloud_Left", new Vector3(-16f, 11.5f, 44f), 1.6f, cloudColor);
+        CreateCloudGroup(parent.transform, "Cloud_Center", new Vector3(3f, 12.8f, 48f), 1.9f, cloudColor);
+        CreateCloudGroup(parent.transform, "Cloud_Right", new Vector3(18f, 11.8f, 46f), 1.7f, cloudColor);
     }
 
     private static void CreateCloudGroup(Transform parent, string name, Vector3 pos, float scale, Color color)
@@ -268,41 +323,6 @@ public static class SceneSetupWizard
         }
     }
 
-    private static void SetupMountains()
-    {
-        GameObject parent = GameObject.Find("MountainBackdrop");
-        if (parent == null)
-        {
-            parent = new GameObject("MountainBackdrop");
-        }
-        while (parent.transform.childCount > 0)
-        {
-            UnityEngine.Object.DestroyImmediate(parent.transform.GetChild(0).gameObject);
-        }
-
-        Texture2D mountainTex = PixelTextureGenerator.CreateMountainTexture();
-
-        // 5 Panoramic Peaks in unified Dithered Mountain Mesh (Natural Snow-to-Rock transition)
-        CreateTexturedMountain(parent.transform, "Mountain_CenterTall", new Vector3(0f, 0f, 26f), 22f, 13f, 13.5f, mountainTex);
-        CreateTexturedMountain(parent.transform, "Mountain_Left", new Vector3(-15f, 0f, 25f), 18f, 12f, 11f, mountainTex);
-        CreateTexturedMountain(parent.transform, "Mountain_Right", new Vector3(16f, 0f, 25f), 19f, 12f, 11.5f, mountainTex);
-        CreateTexturedMountain(parent.transform, "Mountain_FarLeft", new Vector3(-27f, 0f, 30f), 18f, 12f, 9.5f, mountainTex);
-        CreateTexturedMountain(parent.transform, "Mountain_FarRight", new Vector3(28f, 0f, 30f), 18f, 12f, 9.5f, mountainTex);
-    }
-
-    private static void CreateTexturedMountain(Transform parent, string name, Vector3 pos, float width, float depth, float height, Texture2D tex)
-    {
-        GameObject obj = new GameObject(name);
-        obj.transform.SetParent(parent);
-        obj.transform.position = pos;
-
-        MeshFilter mf = obj.AddComponent<MeshFilter>();
-        mf.sharedMesh = ProceduralMeshHelper.CreateMountainMesh(width, depth, height, 8);
-
-        obj.AddComponent<MeshRenderer>();
-        AssignTextureAndColor(obj, tex, Color.white, Vector2.one);
-    }
-
     private static void SetupPineTree(out GameObject treeRoot, out GameObject seedlingModel, out GameObject saplingModel, out GameObject youngTreeModel, out GameObject matureTreeModel, out GameObject felledLogModel)
     {
         GameObject[] allObjects = UnityEngine.Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None);
@@ -315,72 +335,66 @@ public static class SceneSetupWizard
         }
 
         treeRoot = new GameObject("TreeRoot");
-        treeRoot.transform.position = new Vector3(0f, 0.08f, 0f);
+        treeRoot.transform.position = new Vector3(0f, 0.02f, 0f);
 
         Texture2D barkTex = PixelTextureGenerator.CreateBarkTexture();
         Texture2D foliageBaseTex = PixelTextureGenerator.CreatePineFoliageTexture(new Color(0.12f, 0.36f, 0.16f), new Color(0.07f, 0.22f, 0.10f), new Color(0.20f, 0.55f, 0.26f));
         Texture2D foliageMidTex = PixelTextureGenerator.CreatePineFoliageTexture(new Color(0.16f, 0.44f, 0.20f), new Color(0.09f, 0.27f, 0.12f), new Color(0.24f, 0.62f, 0.30f));
         Texture2D foliageTopTex = PixelTextureGenerator.CreatePineFoliageTexture(new Color(0.20f, 0.54f, 0.25f), new Color(0.12f, 0.34f, 0.15f), new Color(0.30f, 0.72f, 0.38f));
 
-        // 1. Seedling Model (Fase 0)
         seedlingModel = new GameObject("SeedlingModel");
         seedlingModel.transform.SetParent(treeRoot.transform, false);
 
         GameObject seedMound = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         seedMound.name = "SoilMound";
         seedMound.transform.SetParent(seedlingModel.transform, false);
-        seedMound.transform.localPosition = new Vector3(0f, 0.04f, 0f);
-        seedMound.transform.localScale = new Vector3(0.45f, 0.06f, 0.45f);
+        seedMound.transform.localPosition = new Vector3(0f, 0.03f, 0f);
+        seedMound.transform.localScale = new Vector3(0.40f, 0.04f, 0.40f);
         AssignColor(seedMound, new Color(0.28f, 0.16f, 0.12f));
 
-        CreateConeGameObject("SproutNeedle", seedlingModel.transform, new Vector3(0f, 0.06f, 0f), 0.07f, 0f, 0.30f, 6, foliageTopTex, Color.white);
+        CreateConeGameObject("SproutNeedle", seedlingModel.transform, new Vector3(0f, 0.05f, 0f), 0.07f, 0f, 0.28f, 6, foliageTopTex, Color.white);
 
-        // 2. Sapling Model (Fase 1 - Tunas Berdaun Cemara)
         saplingModel = new GameObject("SaplingModel");
         saplingModel.transform.SetParent(treeRoot.transform, false);
 
         GameObject saplingTrunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         saplingTrunk.name = "SaplingTrunk";
         saplingTrunk.transform.SetParent(saplingModel.transform, false);
-        saplingTrunk.transform.localPosition = new Vector3(0f, 0.22f, 0f);
-        saplingTrunk.transform.localScale = new Vector3(0.09f, 0.22f, 0.09f);
+        saplingTrunk.transform.localPosition = new Vector3(0f, 0.25f, 0f);
+        saplingTrunk.transform.localScale = new Vector3(0.08f, 0.25f, 0.08f);
         AssignTextureAndColor(saplingTrunk, barkTex, Color.white, new Vector2(1f, 1f));
 
-        CreatePineTierGameObject("SaplingFoliage", saplingModel.transform, new Vector3(0f, 0.30f, 0f), 0.55f, 0f, 0.75f, 8, 0.15f, foliageTopTex, Color.white);
+        CreatePineTierGameObject("SaplingFoliage", saplingModel.transform, new Vector3(0f, 0.38f, 0f), 0.52f, 0f, 0.65f, 8, 0.15f, foliageTopTex, Color.white);
 
-        // 3. Young Tree Model (Fase 2 - Pohon Muda Bertingkat 3 Ramping)
         youngTreeModel = new GameObject("YoungTreeModel");
         youngTreeModel.transform.SetParent(treeRoot.transform, false);
 
         GameObject youngTrunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         youngTrunk.name = "YoungTrunk";
         youngTrunk.transform.SetParent(youngTreeModel.transform, false);
-        youngTrunk.transform.localPosition = new Vector3(0f, 0.5f, 0f);
-        youngTrunk.transform.localScale = new Vector3(0.14f, 0.5f, 0.14f);
+        youngTrunk.transform.localPosition = new Vector3(0f, 0.45f, 0f);
+        youngTrunk.transform.localScale = new Vector3(0.14f, 0.45f, 0.14f);
         AssignTextureAndColor(youngTrunk, barkTex, Color.white, new Vector2(1f, 2f));
 
-        CreatePineTierGameObject("YoungTier1", youngTreeModel.transform, new Vector3(0f, 0.45f, 0f), 0.85f, 0.25f, 0.65f, 8, 0.18f, foliageBaseTex, Color.white);
-        CreatePineTierGameObject("YoungTier2", youngTreeModel.transform, new Vector3(0f, 0.90f, 0f), 0.65f, 0.15f, 0.60f, 8, 0.16f, foliageMidTex, Color.white);
-        CreatePineTierGameObject("YoungTier3", youngTreeModel.transform, new Vector3(0f, 1.30f, 0f), 0.45f, 0f, 0.55f, 8, 0.14f, foliageTopTex, Color.white);
+        CreatePineTierGameObject("YoungTier1", youngTreeModel.transform, new Vector3(0f, 0.65f, 0f), 0.78f, 0.22f, 0.55f, 8, 0.16f, foliageBaseTex, Color.white);
+        CreatePineTierGameObject("YoungTier2", youngTreeModel.transform, new Vector3(0f, 1.05f, 0f), 0.60f, 0.14f, 0.50f, 8, 0.14f, foliageMidTex, Color.white);
+        CreatePineTierGameObject("YoungTier3", youngTreeModel.transform, new Vector3(0f, 1.40f, 0f), 0.40f, 0f, 0.48f, 8, 0.12f, foliageTopTex, Color.white);
 
-        // 4. Mature Tree Model (Fase 3 - Pohon Cemara Dewasa 4 Tingkat Proporsional & Anggun)
         matureTreeModel = new GameObject("MatureTreeModel");
         matureTreeModel.transform.SetParent(treeRoot.transform, false);
 
         GameObject matureTrunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         matureTrunk.name = "MatureTrunk";
         matureTrunk.transform.SetParent(matureTreeModel.transform, false);
-        matureTrunk.transform.localPosition = new Vector3(0f, 0.7f, 0f);
-        matureTrunk.transform.localScale = new Vector3(0.20f, 0.7f, 0.20f);
+        matureTrunk.transform.localPosition = new Vector3(0f, 0.60f, 0f);
+        matureTrunk.transform.localScale = new Vector3(0.20f, 0.60f, 0.20f);
         AssignTextureAndColor(matureTrunk, barkTex, Color.white, new Vector2(1f, 3f));
 
-        // 4 Proportionate tiers (Height ~2.35 units, leaving ample room for sky and mountains)
-        CreatePineTierGameObject("MatureTier1_Base", matureTreeModel.transform, new Vector3(0f, 0.55f, 0f), 1.15f, 0.35f, 0.65f, 10, 0.22f, foliageBaseTex, Color.white);
-        CreatePineTierGameObject("MatureTier2",      matureTreeModel.transform, new Vector3(0f, 1.00f, 0f), 0.95f, 0.25f, 0.60f, 10, 0.20f, foliageMidTex, Color.white);
-        CreatePineTierGameObject("MatureTier3",      matureTreeModel.transform, new Vector3(0f, 1.42f, 0f), 0.72f, 0.15f, 0.55f, 10, 0.18f, foliageMidTex, Color.white);
-        CreatePineTierGameObject("MatureTier4_Apex", matureTreeModel.transform, new Vector3(0f, 1.80f, 0f), 0.48f, 0f, 0.55f, 10, 0.14f, foliageTopTex, Color.white);
+        CreatePineTierGameObject("MatureTier1_Base", matureTreeModel.transform, new Vector3(0f, 0.90f, 0f), 1.05f, 0.32f, 0.58f, 10, 0.18f, foliageBaseTex, Color.white);
+        CreatePineTierGameObject("MatureTier2",      matureTreeModel.transform, new Vector3(0f, 1.30f, 0f), 0.85f, 0.22f, 0.52f, 10, 0.16f, foliageMidTex, Color.white);
+        CreatePineTierGameObject("MatureTier3",      matureTreeModel.transform, new Vector3(0f, 1.68f, 0f), 0.65f, 0.14f, 0.48f, 10, 0.14f, foliageMidTex, Color.white);
+        CreatePineTierGameObject("MatureTier4_Apex", matureTreeModel.transform, new Vector3(0f, 2.02f, 0f), 0.42f, 0f, 0.48f, 10, 0.12f, foliageTopTex, Color.white);
 
-        // 5. Felled Log Model (Fase 4 - Batang Kayu Tebangan Hasil Panen)
         felledLogModel = new GameObject("FelledLogModel");
         felledLogModel.transform.SetParent(treeRoot.transform, false);
 
@@ -388,7 +402,7 @@ public static class SceneSetupWizard
         stump.name = "CutStump";
         stump.transform.SetParent(felledLogModel.transform, false);
         stump.transform.localPosition = new Vector3(-0.65f, 0.08f, 0f);
-        stump.transform.localScale = new Vector3(0.25f, 0.08f, 0.25f);
+        stump.transform.localScale = new Vector3(0.24f, 0.08f, 0.24f);
         AssignTextureAndColor(stump, barkTex, Color.white, Vector2.one);
 
         GameObject log = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -500,7 +514,6 @@ public static class SceneSetupWizard
             canvasObj.AddComponent<GraphicRaycaster>();
         }
 
-        // Top bar
         GameObject topBar = new GameObject("TopBar", typeof(RectTransform));
         topBar.transform.SetParent(canvasObj.transform, false);
         RectTransform topRt = topBar.GetComponent<RectTransform>();
@@ -541,7 +554,6 @@ public static class SceneSetupWizard
         creditsOpenBtn = CreateUIButton(topBar.transform, "CreditsButton", "Credits", new Vector2(1f, 0.5f), new Vector2(-160f, 0f), new Vector2(130f, 48f), new Color(0.18f, 0.28f, 0.32f));
         exitBtn = CreateUIButton(topBar.transform, "ExitButton", "Exit", new Vector2(1f, 0.5f), new Vector2(-20f, 0f), new Vector2(120f, 48f), new Color(0.28f, 0.38f, 0.44f));
 
-        // Bottom action dock
         GameObject dock = new GameObject("BottomActionDock", typeof(RectTransform));
         dock.transform.SetParent(canvasObj.transform, false);
         RectTransform dockRt = dock.GetComponent<RectTransform>();
@@ -563,7 +575,6 @@ public static class SceneSetupWizard
         axeBtn = CreateUIButton(dock.transform, "AxeActionButton", "Axe", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200f, 64f), new Color(0.78f, 0.16f, 0.16f));
         axeBtn.interactable = false;
 
-        // Credits modal
         creditsPanel = new GameObject("CreditsPanel", typeof(RectTransform));
         creditsPanel.transform.SetParent(canvasObj.transform, false);
         RectTransform modalRt = creditsPanel.GetComponent<RectTransform>();

@@ -13,24 +13,19 @@ public class UIManager : MonoBehaviour
         public string studentId;
     }
 
-    [Header("HUD Action Buttons")]
     [SerializeField] private Button primaryActionButton;
     [SerializeField] private TMP_Text primaryActionButtonText;
     [SerializeField] private Button axeActionButton;
 
-    [Header("Status and Feedback")]
     [SerializeField] private TMP_Text growthProgressText;
 
-    [Header("Credits Modal")]
     [SerializeField] private GameObject creditsPanel;
     [SerializeField] private Button creditsOpenButton;
     [SerializeField] private Button creditsCloseButton;
     [SerializeField] private TMP_Text teamListText;
 
-    [Header("Application Controls")]
     [SerializeField] private Button exitButton;
 
-    [Header("Academic Team Data")]
     [SerializeField] private TeamMember[] teamMembers = new TeamMember[]
     {
         new TeamMember { memberName = "Student Name 1", studentId = "NIM 2100000001" },
@@ -113,15 +108,6 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    public void QuitApplication()
-    {
-        Application.Quit();
-
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-#endif
-    }
-
     private void PopulateCreditsText()
     {
         if (teamListText == null)
@@ -130,12 +116,31 @@ public class UIManager : MonoBehaviour
         }
 
         StringBuilder sb = new StringBuilder();
-
         for (int i = 0; i < teamMembers.Length; i++)
         {
             sb.AppendLine($"{i + 1}. {teamMembers[i].memberName} ({teamMembers[i].studentId})");
         }
 
-        teamListText.text = sb.ToString().TrimEnd();
+        teamListText.text = sb.ToString();
+    }
+
+    public void SetTeamData(TeamMember[] members)
+    {
+        if (members == null || members.Length == 0)
+        {
+            return;
+        }
+
+        teamMembers = members;
+        PopulateCreditsText();
+    }
+
+    public void QuitApplication()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 }
