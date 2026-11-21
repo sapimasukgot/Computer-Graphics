@@ -7,6 +7,7 @@ using TMPro;
 
 public static class SceneSetupWizard
 {
+    [MenuItem("Kompgraf/Build Stage 5 Scene (Government Truck)")]
     [MenuItem("Kompgraf/Build Stage 4 Scene (Dialogue System)")]
     [MenuItem("Kompgraf/Build Stage 3 Scene (Day-Night Cycle)")]
     [MenuItem("Kompgraf/Build Stage 2 Scene (Byan & Actions)")]
@@ -25,6 +26,8 @@ public static class SceneSetupWizard
 
         SetupByan(out ByanCharacterController byanController);
 
+        SetupGovernmentTruck(out TruckController truckController);
+
         ParticleSystem plantParticle = CreatePlantDustEffect("PlantParticles", new Vector3(0f, 0.15f, 0f), new Color(0.35f, 0.24f, 0.18f), 20);
         ParticleSystem expParticle = CreateExpLevelUpParticleEffect("WaterParticles", new Vector3(0f, 0.25f, 0f), 45);
         ParticleSystem chopParticle = CreateChopWoodEffect("ChopParticles", new Vector3(0f, 0.55f, 0f), new Color(0.65f, 0.48f, 0.32f), 35);
@@ -42,9 +45,9 @@ public static class SceneSetupWizard
                          creditsPanel, creditsOpenBtn, creditsCloseBtn, teamText, exitBtn,
                          treeRoot.transform, seedlingModel, saplingModel, youngTreeModel, matureTreeModel, felledLogModel, byanController,
                          plantParticle, expParticle, chopParticle,
-                         dirLight, mainCam, starField);
+                         dirLight, mainCam, starField, truckController);
 
-        EditorUtility.DisplayDialog("Kompgraf Stage 4", "Stage 4 (Dialogue System) Built Successfully!\n\n✓ Pixelated Speech Bubble UI with Nameplate\n✓ Typewriter Text Animation for Botany Facts\n✓ Interactive Skip & Dismiss Button\n✓ Full Stage Integration (Seed -> Sapling -> Young -> Mature -> Harvest)\n✓ Connected to Byan Actions", "OK");
+        EditorUtility.DisplayDialog("Kompgraf Stage 5", "Stage 5 (Government Truck) Built Successfully!\n\n✓ 3D Low-Poly Retro Forestry Government Truck\n✓ Rotating 6-Wheel Suspension & Cabin Details\n✓ Cinematic Drive-In, Log-Loading & Departure Animation\n✓ Interactive 'Angkut Kayu' & 'Tanam Lagi' Action Flow\n✓ Educational Reforestation Narration by Byan", "OK");
     }
 
     [MenuItem("Kompgraf/Fix EventSystem Input Module")]
@@ -623,6 +626,215 @@ public static class SceneSetupWizard
         so.ApplyModifiedProperties();
     }
 
+    private static void SetupGovernmentTruck(out TruckController truckController)
+    {
+        GameObject existingTruck = GameObject.Find("GovernmentTruck");
+        if (existingTruck != null)
+        {
+            UnityEngine.Object.DestroyImmediate(existingTruck);
+        }
+
+        GameObject truckObj = new GameObject("GovernmentTruck");
+        truckObj.transform.position = new Vector3(12.0f, 0f, 0.70f);
+        truckObj.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+
+        truckController = truckObj.AddComponent<TruckController>();
+
+        Color chassisDark = new Color(0.14f, 0.16f, 0.18f);
+        Color cabinGreen = new Color(0.12f, 0.40f, 0.20f);
+        Color windowCyan = new Color(0.60f, 0.82f, 0.92f);
+        Color woodBed = new Color(0.40f, 0.26f, 0.16f);
+        Color wheelBlack = new Color(0.10f, 0.10f, 0.12f);
+        Color hubcapSilver = new Color(0.75f, 0.78f, 0.82f);
+        Color headlightYellow = new Color(1.0f, 0.92f, 0.40f);
+
+        Texture2D barkTex = PixelTextureGenerator.CreateBarkTexture();
+
+        GameObject chassis = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        chassis.name = "Chassis";
+        chassis.transform.SetParent(truckObj.transform, false);
+        chassis.transform.localPosition = new Vector3(0f, 0.28f, 0f);
+        chassis.transform.localScale = new Vector3(3.2f, 0.16f, 1.25f);
+        AssignColor(chassis, chassisDark);
+
+        GameObject cabin = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        cabin.name = "Cabin";
+        cabin.transform.SetParent(truckObj.transform, false);
+        cabin.transform.localPosition = new Vector3(0.90f, 0.80f, 0f);
+        cabin.transform.localScale = new Vector3(1.20f, 0.95f, 1.22f);
+        AssignColor(cabin, cabinGreen);
+
+        GameObject roofCap = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        roofCap.name = "RoofCap";
+        roofCap.transform.SetParent(cabin.transform, false);
+        roofCap.transform.localPosition = new Vector3(0f, 0.52f, 0f);
+        roofCap.transform.localScale = new Vector3(1.04f, 0.10f, 1.04f);
+        AssignColor(roofCap, new Color(0.92f, 0.94f, 0.90f));
+
+        GameObject windshield = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        windshield.name = "Windshield";
+        windshield.transform.SetParent(cabin.transform, false);
+        windshield.transform.localPosition = new Vector3(0.52f, 0.10f, 0f);
+        windshield.transform.localScale = new Vector3(0.06f, 0.45f, 0.90f);
+        AssignColor(windshield, windowCyan);
+
+        GameObject sideWinL = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        sideWinL.name = "SideWindowL";
+        sideWinL.transform.SetParent(cabin.transform, false);
+        sideWinL.transform.localPosition = new Vector3(0.05f, 0.10f, 0.52f);
+        sideWinL.transform.localScale = new Vector3(0.48f, 0.40f, 0.05f);
+        AssignColor(sideWinL, windowCyan);
+
+        GameObject sideWinR = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        sideWinR.name = "SideWindowR";
+        sideWinR.transform.SetParent(cabin.transform, false);
+        sideWinR.transform.localPosition = new Vector3(0.05f, 0.10f, -0.52f);
+        sideWinR.transform.localScale = new Vector3(0.48f, 0.40f, 0.05f);
+        AssignColor(sideWinR, windowCyan);
+
+        GameObject bumper = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        bumper.name = "FrontBumper";
+        bumper.transform.SetParent(truckObj.transform, false);
+        bumper.transform.localPosition = new Vector3(1.56f, 0.26f, 0f);
+        bumper.transform.localScale = new Vector3(0.16f, 0.18f, 1.35f);
+        AssignColor(bumper, new Color(0.24f, 0.26f, 0.28f));
+
+        GameObject headlightsGroup = new GameObject("Headlights");
+        headlightsGroup.transform.SetParent(truckObj.transform, false);
+
+        GameObject lightL = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        lightL.name = "HeadlightL";
+        lightL.transform.SetParent(headlightsGroup.transform, false);
+        lightL.transform.localPosition = new Vector3(1.52f, 0.48f, 0.45f);
+        lightL.transform.localScale = new Vector3(0.08f, 0.14f, 0.18f);
+        AssignColor(lightL, headlightYellow);
+
+        GameObject lightR = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        lightR.name = "HeadlightR";
+        lightR.transform.SetParent(headlightsGroup.transform, false);
+        lightR.transform.localPosition = new Vector3(1.52f, 0.48f, -0.45f);
+        lightR.transform.localScale = new Vector3(0.08f, 0.14f, 0.18f);
+        AssignColor(lightR, headlightYellow);
+
+        GameObject bed = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        bed.name = "CargoBedFloor";
+        bed.transform.SetParent(truckObj.transform, false);
+        bed.transform.localPosition = new Vector3(-0.60f, 0.40f, 0f);
+        bed.transform.localScale = new Vector3(1.90f, 0.12f, 1.28f);
+        AssignColor(bed, woodBed);
+
+        GameObject headboard = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        headboard.name = "BedHeadboard";
+        headboard.transform.SetParent(truckObj.transform, false);
+        headboard.transform.localPosition = new Vector3(0.32f, 0.68f, 0f);
+        headboard.transform.localScale = new Vector3(0.08f, 0.60f, 1.28f);
+        AssignColor(headboard, woodBed);
+
+        GameObject railL = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        railL.name = "BedRailL";
+        railL.transform.SetParent(truckObj.transform, false);
+        railL.transform.localPosition = new Vector3(-0.60f, 0.58f, 0.62f);
+        railL.transform.localScale = new Vector3(1.90f, 0.35f, 0.06f);
+        AssignColor(railL, woodBed);
+
+        GameObject railR = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        railR.name = "BedRailR";
+        railR.transform.SetParent(truckObj.transform, false);
+        railR.transform.localPosition = new Vector3(-0.60f, 0.58f, -0.62f);
+        railR.transform.localScale = new Vector3(1.90f, 0.35f, 0.06f);
+        AssignColor(railR, woodBed);
+
+        GameObject cargoLog = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        cargoLog.name = "CargoLog";
+        cargoLog.transform.SetParent(truckObj.transform, false);
+        cargoLog.transform.localPosition = new Vector3(-0.60f, 0.58f, 0f);
+        cargoLog.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+        cargoLog.transform.localScale = new Vector3(0.24f, 0.85f, 0.24f);
+        AssignTextureAndColor(cargoLog, barkTex, Color.white, new Vector2(1f, 3f));
+        cargoLog.SetActive(false);
+
+        GameObject exhaustObj = new GameObject("ExhaustPipe");
+        exhaustObj.transform.SetParent(truckObj.transform, false);
+        exhaustObj.transform.localPosition = new Vector3(0.28f, 0.85f, -0.65f);
+
+        GameObject pipeCyl = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        pipeCyl.name = "Pipe";
+        pipeCyl.transform.SetParent(exhaustObj.transform, false);
+        pipeCyl.transform.localScale = new Vector3(0.06f, 0.35f, 0.06f);
+        AssignColor(pipeCyl, new Color(0.22f, 0.24f, 0.26f));
+
+        ParticleSystem exhaustPs = exhaustObj.AddComponent<ParticleSystem>();
+        var em = exhaustPs.main;
+        em.duration = 1.0f;
+        em.loop = true;
+        em.startLifetime = 0.6f;
+        em.startSpeed = 1.2f;
+        em.startSize = 0.12f;
+        em.startColor = new Color(0.75f, 0.78f, 0.80f, 0.45f);
+        em.playOnAwake = false;
+
+        var emEmission = exhaustPs.emission;
+        emEmission.rateOverTime = 12f;
+
+        var emShape = exhaustPs.shape;
+        emShape.shapeType = ParticleSystemShapeType.Cone;
+        emShape.angle = 15f;
+        emShape.radius = 0.04f;
+        emShape.rotation = new Vector3(-90f, 0f, 0f);
+
+        AssignParticleMaterial(exhaustPs, new Color(0.75f, 0.78f, 0.80f, 0.45f));
+
+        Vector3[] wheelPositions = new Vector3[]
+        {
+            new Vector3(1.05f, 0.22f, 0.66f),
+            new Vector3(1.05f, 0.22f, -0.66f),
+            new Vector3(-0.35f, 0.22f, 0.66f),
+            new Vector3(-0.35f, 0.22f, -0.66f),
+            new Vector3(-0.95f, 0.22f, 0.66f),
+            new Vector3(-0.95f, 0.22f, -0.66f)
+        };
+
+        Transform[] wheelTransforms = new Transform[wheelPositions.Length];
+
+        for (int i = 0; i < wheelPositions.Length; i++)
+        {
+            GameObject wheelObj = new GameObject($"Wheel_{i}");
+            wheelObj.transform.SetParent(truckObj.transform, false);
+            wheelObj.transform.localPosition = wheelPositions[i];
+            wheelObj.transform.localRotation = Quaternion.identity;
+
+            GameObject tire = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            tire.name = "Tire";
+            tire.transform.SetParent(wheelObj.transform, false);
+            tire.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            tire.transform.localScale = new Vector3(0.44f, 0.12f, 0.44f);
+            AssignColor(tire, wheelBlack);
+
+            GameObject hub = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            hub.name = "Hubcap";
+            hub.transform.SetParent(tire.transform, false);
+            hub.transform.localPosition = new Vector3(0f, 0.52f, 0f);
+            hub.transform.localScale = new Vector3(0.50f, 0.10f, 0.50f);
+            AssignColor(hub, hubcapSilver);
+
+            wheelTransforms[i] = wheelObj.transform;
+        }
+
+        SerializedObject so = new SerializedObject(truckController);
+        SerializedProperty wp = so.FindProperty("wheels");
+        wp.arraySize = wheelTransforms.Length;
+        for (int i = 0; i < wheelTransforms.Length; i++)
+        {
+            wp.GetArrayElementAtIndex(i).objectReferenceValue = wheelTransforms[i];
+        }
+        so.FindProperty("cargoLog").objectReferenceValue = cargoLog.transform;
+        so.FindProperty("exhaustParticles").objectReferenceValue = exhaustPs;
+        so.FindProperty("headlights").objectReferenceValue = headlightsGroup;
+        so.ApplyModifiedProperties();
+
+        truckObj.SetActive(false);
+    }
+
     private static GameObject CreatePineTierGameObject(string name, Transform parent, Vector3 localPos, float bottomRadius, float topRadius, float height, int segments, float skirtDrop, Texture2D tex, Color tint)
     {
         GameObject obj = new GameObject(name);
@@ -1026,7 +1238,7 @@ public static class SceneSetupWizard
                                          Transform treeRoot, GameObject seedlingModel, GameObject saplingModel, GameObject youngTreeModel, GameObject matureTreeModel, GameObject felledLogModel,
                                          ByanCharacterController byanController,
                                          ParticleSystem plantPs, ParticleSystem expPs, ParticleSystem chopPs,
-                                         Light dirLight, Camera mainCam, GameObject starField)
+                                         Light dirLight, Camera mainCam, GameObject starField, TruckController truckController)
     {
         GameObject gmObj = GameObject.Find("GameManager");
         if (gmObj == null)
@@ -1091,6 +1303,7 @@ public static class SceneSetupWizard
         simSo.FindProperty("uiManager").objectReferenceValue = uiMgr;
         simSo.FindProperty("byanCharacter").objectReferenceValue = byanController;
         simSo.FindProperty("dialogueManager").objectReferenceValue = diagMgr;
+        simSo.FindProperty("truckController").objectReferenceValue = truckController;
         simSo.FindProperty("primaryActionButton").objectReferenceValue = primaryBtn;
         simSo.FindProperty("axeActionButton").objectReferenceValue = axeBtn;
         simSo.FindProperty("treeRoot").objectReferenceValue = treeRoot;
