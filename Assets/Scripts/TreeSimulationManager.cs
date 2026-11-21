@@ -16,6 +16,7 @@ public class TreeSimulationManager : MonoBehaviour
 
     [SerializeField] private UIManager uiManager;
     [SerializeField] private ByanCharacterController byanCharacter;
+    [SerializeField] private DialogueManager dialogueManager;
     [SerializeField] private Button primaryActionButton;
     [SerializeField] private Button axeActionButton;
 
@@ -41,6 +42,12 @@ public class TreeSimulationManager : MonoBehaviour
     private const int MaxWaterCount = 3;
     private Coroutine currentAnimationCoroutine;
     private bool isActionInProgress = false;
+
+    private const string FactSeed = "Halo! Ayo kita tanam benih cemara ini ke dalam tanah. Uniknya, biji cemara punya sayap kecil supaya bisa terbang terbawa angin dan tumbuh di tempat baru.";
+    private const string FactSapling = "Lihat, tunasnya sudah mulai tumbuh! Akarnya mulai mencari air di tanah, dan daun hijaunya mulai memasak makanan dari sinar matahari.";
+    private const string FactYoung = "Wah, batangnya makin kokoh! Tahu tidak, daun cemara bentuknya seperti jarum dan punya lapisan lilin supaya airnya tidak gampang habis saat cuaca panas atau dingin.";
+    private const string FactMature = "Pohon cemara kita sudah tumbuh besar dan rimbun! Pohon ini sangat hebat karena bisa menyerap banyak udara kotor dan menghasilkan oksigen bersih untuk kita hirup setiap hari.";
+    private const string FactHarvest = "Kerja bagus! Kayunya sudah selesai dipanen. Kayu cemara ini sangat kuat untuk bahan bangunan dan wangi getahnya khas. Tapi ingat ya, kita harus selalu menanam pohon baru agar hutan kita tetap hijau dan asri!";
 
     public TreeState CurrentStage => currentStage;
     public int CurrentWaterCount => currentWaterCount;
@@ -156,6 +163,11 @@ public class TreeSimulationManager : MonoBehaviour
             uiManager.SetAxeButton(true);
             uiManager.UpdateGrowthProgress(currentWaterCount, MaxWaterCount, "Seedling");
         }
+
+        if (dialogueManager != null)
+        {
+            dialogueManager.ShowDialogue("Byan", FactSeed);
+        }
     }
 
     public void WaterTree()
@@ -174,6 +186,7 @@ public class TreeSimulationManager : MonoBehaviour
 
         Vector3 targetScale;
         string stageName;
+        string factText;
 
         switch (currentWaterCount)
         {
@@ -181,6 +194,7 @@ public class TreeSimulationManager : MonoBehaviour
                 currentStage = TreeState.Stage1;
                 targetScale = stage1Scale;
                 stageName = "Sapling (Tunas Cemara)";
+                factText = FactSapling;
                 ActivateStageModel(1);
                 break;
 
@@ -188,6 +202,7 @@ public class TreeSimulationManager : MonoBehaviour
                 currentStage = TreeState.Stage2;
                 targetScale = stage2Scale;
                 stageName = "Young Pine (Batang Kecil)";
+                factText = FactYoung;
                 ActivateStageModel(2);
                 break;
 
@@ -195,6 +210,7 @@ public class TreeSimulationManager : MonoBehaviour
                 currentStage = TreeState.MaxGrown;
                 targetScale = maxGrownScale;
                 stageName = "Mature Pine (Cemara Dewasa)";
+                factText = FactMature;
                 ActivateStageModel(3);
                 break;
         }
@@ -213,6 +229,11 @@ public class TreeSimulationManager : MonoBehaviour
             }
 
             uiManager.UpdateGrowthProgress(currentWaterCount, MaxWaterCount, stageName);
+        }
+
+        if (dialogueManager != null)
+        {
+            dialogueManager.ShowDialogue("Byan", factText);
         }
     }
 
@@ -267,6 +288,11 @@ public class TreeSimulationManager : MonoBehaviour
             uiManager.SetPrimaryButton("Seed", true);
             uiManager.SetAxeButton(false);
             uiManager.UpdateGrowthProgress(0, MaxWaterCount, "Empty Plot");
+        }
+
+        if (dialogueManager != null)
+        {
+            dialogueManager.HideDialogue();
         }
     }
 
@@ -383,6 +409,11 @@ public class TreeSimulationManager : MonoBehaviour
         ActivateStageModel(4);
         target.localRotation = Quaternion.identity;
         target.localScale = Vector3.one;
+
+        if (dialogueManager != null)
+        {
+            dialogueManager.ShowDialogue("Byan", FactHarvest);
+        }
 
         currentAnimationCoroutine = null;
     }

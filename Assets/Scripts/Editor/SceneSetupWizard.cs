@@ -7,6 +7,7 @@ using TMPro;
 
 public static class SceneSetupWizard
 {
+    [MenuItem("Kompgraf/Build Stage 4 Scene (Dialogue System)")]
     [MenuItem("Kompgraf/Build Stage 3 Scene (Day-Night Cycle)")]
     [MenuItem("Kompgraf/Build Stage 2 Scene (Byan & Actions)")]
     [MenuItem("Kompgraf/Build Stage 1 Scene (3D Pixelated Pine & Mountains)")]
@@ -30,18 +31,20 @@ public static class SceneSetupWizard
 
         SetupUI(out Canvas canvas, out Button primaryBtn, out TMP_Text primaryBtnText, out Button axeBtn, out TMP_Text growthText,
                 out Button timeCycleBtn, out TMP_Text timeCycleBtnText,
+                out GameObject dialoguePanel, out TMP_Text speakerText, out TMP_Text dialogueBodyText, out Button dialogueNextBtn, out TMP_Text dialogueNextBtnText,
                 out GameObject creditsPanel, out Button creditsOpenBtn, out Button creditsCloseBtn, out TMP_Text teamText, out Button exitBtn);
 
         FixEventSystemInputModule();
 
         SetupGameManager(primaryBtn, primaryBtnText, axeBtn, growthText,
                          timeCycleBtn, timeCycleBtnText,
+                         dialoguePanel, speakerText, dialogueBodyText, dialogueNextBtn, dialogueNextBtnText,
                          creditsPanel, creditsOpenBtn, creditsCloseBtn, teamText, exitBtn,
                          treeRoot.transform, seedlingModel, saplingModel, youngTreeModel, matureTreeModel, felledLogModel, byanController,
                          plantParticle, expParticle, chopParticle,
                          dirLight, mainCam, starField);
 
-        EditorUtility.DisplayDialog("Kompgraf Stage 3", "Stage 3 (Day-Night Cycle) Built Successfully!\n\n✓ Dynamic Sun & Moon Orbit (Directional Light)\n✓ Smooth Dawn - Noon - Sunset - Night Sky Transitions\n✓ Pixel Starfield with Shimmering Twinkle\n✓ Interactive Time Cycle Button on Top Bar\n✓ Realtime Pixel Shadows & Fog Blending", "OK");
+        EditorUtility.DisplayDialog("Kompgraf Stage 4", "Stage 4 (Dialogue System) Built Successfully!\n\n✓ Pixelated Speech Bubble UI with Nameplate\n✓ Typewriter Text Animation for Botany Facts\n✓ Interactive Skip & Dismiss Button\n✓ Full Stage Integration (Seed -> Sapling -> Young -> Mature -> Harvest)\n✓ Connected to Byan Actions", "OK");
     }
 
     [MenuItem("Kompgraf/Fix EventSystem Input Module")]
@@ -774,6 +777,7 @@ public static class SceneSetupWizard
 
     private static void SetupUI(out Canvas canvas, out Button primaryBtn, out TMP_Text primaryBtnText, out Button axeBtn, out TMP_Text growthText,
                                 out Button timeCycleBtn, out TMP_Text timeCycleBtnText,
+                                out GameObject dialoguePanel, out TMP_Text speakerText, out TMP_Text dialogueBodyText, out Button dialogueNextBtn, out TMP_Text dialogueNextBtnText,
                                 out GameObject creditsPanel, out Button creditsOpenBtn, out Button creditsCloseBtn, out TMP_Text teamText, out Button exitBtn)
     {
         GameObject canvasObj = GameObject.Find("Canvas");
@@ -851,6 +855,60 @@ public static class SceneSetupWizard
 
         creditsOpenBtn = CreateUIButton(topBar.transform, "CreditsButton", "Credits", new Vector2(1f, 0.5f), new Vector2(-160f, 0f), new Vector2(130f, 48f), new Color(0.18f, 0.28f, 0.32f));
         exitBtn = CreateUIButton(topBar.transform, "ExitButton", "Exit", new Vector2(1f, 0.5f), new Vector2(-20f, 0f), new Vector2(120f, 48f), new Color(0.28f, 0.38f, 0.44f));
+
+        dialoguePanel = new GameObject("DialogueBox", typeof(RectTransform));
+        dialoguePanel.transform.SetParent(canvasObj.transform, false);
+        RectTransform diagRt = dialoguePanel.GetComponent<RectTransform>();
+        diagRt.anchorMin = new Vector2(0.5f, 0f);
+        diagRt.anchorMax = new Vector2(0.5f, 0f);
+        diagRt.pivot = new Vector2(0.5f, 0f);
+        diagRt.anchoredPosition = new Vector2(0f, 175f);
+        diagRt.sizeDelta = new Vector2(860f, 135f);
+
+        Image diagBg = dialoguePanel.AddComponent<Image>();
+        diagBg.color = new Color(0.08f, 0.12f, 0.16f, 0.93f);
+
+        GameObject badgeObj = new GameObject("SpeakerBadge", typeof(RectTransform));
+        badgeObj.transform.SetParent(dialoguePanel.transform, false);
+        RectTransform badgeRt = badgeObj.GetComponent<RectTransform>();
+        badgeRt.anchorMin = new Vector2(0f, 1f);
+        badgeRt.anchorMax = new Vector2(0f, 1f);
+        badgeRt.pivot = new Vector2(0f, 1f);
+        badgeRt.anchoredPosition = new Vector2(18f, -12f);
+        badgeRt.sizeDelta = new Vector2(140f, 32f);
+
+        Image badgeBg = badgeObj.AddComponent<Image>();
+        badgeBg.color = new Color(0.14f, 0.45f, 0.24f);
+
+        GameObject speakerLabelObj = new GameObject("SpeakerText", typeof(RectTransform));
+        speakerLabelObj.transform.SetParent(badgeObj.transform, false);
+        RectTransform slRt = speakerLabelObj.GetComponent<RectTransform>();
+        slRt.anchorMin = Vector2.zero;
+        slRt.anchorMax = Vector2.one;
+        slRt.sizeDelta = Vector2.zero;
+        speakerText = speakerLabelObj.AddComponent<TextMeshProUGUI>();
+        speakerText.text = "Byan";
+        speakerText.fontSize = 17;
+        speakerText.fontStyle = FontStyles.Bold;
+        speakerText.alignment = TextAlignmentOptions.Center;
+        speakerText.color = new Color(0.98f, 0.94f, 0.85f);
+
+        GameObject bodyObj = new GameObject("DialogueBodyText", typeof(RectTransform));
+        bodyObj.transform.SetParent(dialoguePanel.transform, false);
+        RectTransform bodyRt = bodyObj.GetComponent<RectTransform>();
+        bodyRt.anchorMin = new Vector2(0f, 0f);
+        bodyRt.anchorMax = new Vector2(1f, 1f);
+        bodyRt.pivot = new Vector2(0.5f, 0.5f);
+        bodyRt.offsetMin = new Vector2(24f, 16f);
+        bodyRt.offsetMax = new Vector2(-150f, -48f);
+        dialogueBodyText = bodyObj.AddComponent<TextMeshProUGUI>();
+        dialogueBodyText.fontSize = 18;
+        dialogueBodyText.lineSpacing = 12f;
+        dialogueBodyText.color = Color.white;
+
+        dialogueNextBtn = CreateUIButton(dialoguePanel.transform, "DialogueNextButton", "Skip ▶", new Vector2(1f, 0f), new Vector2(-20f, 16f), new Vector2(120f, 40f), new Color(0.18f, 0.38f, 0.48f));
+        dialogueNextBtnText = dialogueNextBtn.GetComponentInChildren<TMP_Text>();
+        dialogueNextBtnText.fontSize = 16;
 
         GameObject dock = new GameObject("BottomActionDock", typeof(RectTransform));
         dock.transform.SetParent(canvasObj.transform, false);
@@ -963,6 +1021,7 @@ public static class SceneSetupWizard
 
     private static void SetupGameManager(Button primaryBtn, TMP_Text primaryBtnText, Button axeBtn, TMP_Text growthText,
                                          Button timeCycleBtn, TMP_Text timeCycleBtnText,
+                                         GameObject dialoguePanel, TMP_Text speakerText, TMP_Text dialogueBodyText, Button dialogueNextBtn, TMP_Text dialogueNextBtnText,
                                          GameObject creditsPanel, Button creditsOpenBtn, Button creditsCloseBtn, TMP_Text teamText, Button exitBtn,
                                          Transform treeRoot, GameObject seedlingModel, GameObject saplingModel, GameObject youngTreeModel, GameObject matureTreeModel, GameObject felledLogModel,
                                          ByanCharacterController byanController,
@@ -980,6 +1039,20 @@ public static class SceneSetupWizard
         {
             simMgr = gmObj.AddComponent<TreeSimulationManager>();
         }
+
+        DialogueManager diagMgr = gmObj.GetComponent<DialogueManager>();
+        if (diagMgr == null)
+        {
+            diagMgr = gmObj.AddComponent<DialogueManager>();
+        }
+
+        SerializedObject diagSo = new SerializedObject(diagMgr);
+        diagSo.FindProperty("dialoguePanel").objectReferenceValue = dialoguePanel;
+        diagSo.FindProperty("speakerText").objectReferenceValue = speakerText;
+        diagSo.FindProperty("bodyText").objectReferenceValue = dialogueBodyText;
+        diagSo.FindProperty("nextButton").objectReferenceValue = dialogueNextBtn;
+        diagSo.FindProperty("nextButtonText").objectReferenceValue = dialogueNextBtnText;
+        diagSo.ApplyModifiedProperties();
 
         DayNightCycleManager dayNightMgr = gmObj.GetComponent<DayNightCycleManager>();
         if (dayNightMgr == null)
@@ -1017,6 +1090,7 @@ public static class SceneSetupWizard
         SerializedObject simSo = new SerializedObject(simMgr);
         simSo.FindProperty("uiManager").objectReferenceValue = uiMgr;
         simSo.FindProperty("byanCharacter").objectReferenceValue = byanController;
+        simSo.FindProperty("dialogueManager").objectReferenceValue = diagMgr;
         simSo.FindProperty("primaryActionButton").objectReferenceValue = primaryBtn;
         simSo.FindProperty("axeActionButton").objectReferenceValue = axeBtn;
         simSo.FindProperty("treeRoot").objectReferenceValue = treeRoot;
