@@ -56,7 +56,7 @@ public class DialogueManager : MonoBehaviour
 
         if (nextButtonText != null)
         {
-            nextButtonText.text = "Lewati >>";
+            nextButtonText.text = "Skip >>";
         }
 
         if (typingCoroutine != null)
@@ -102,7 +102,7 @@ public class DialogueManager : MonoBehaviour
 
             if (nextButtonText != null)
             {
-                nextButtonText.text = "Tutup [X]";
+                nextButtonText.text = "Close [X]";
             }
         }
         else
@@ -127,7 +127,7 @@ public class DialogueManager : MonoBehaviour
 
         if (nextButtonText != null)
         {
-            nextButtonText.text = "Tutup [X]";
+            nextButtonText.text = "Close [X]";
         }
     }
 }

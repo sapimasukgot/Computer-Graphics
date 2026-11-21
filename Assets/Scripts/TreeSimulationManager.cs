@@ -45,13 +45,14 @@ public class TreeSimulationManager : MonoBehaviour
     private bool isActionInProgress = false;
     private bool isLogTransported = false;
 
-    private const string FactSeed = "Halo! Ayo kita tanam benih cemara ini ke dalam tanah. Uniknya, biji cemara punya sayap kecil supaya bisa terbang terbawa angin dan tumbuh di tempat baru.";
-    private const string FactSapling = "Lihat, tunasnya sudah mulai tumbuh! Akarnya mulai mencari air di tanah, dan daun hijaunya mulai memasak makanan dari sinar matahari.";
-    private const string FactYoung = "Wah, batangnya makin kokoh! Tahu tidak, daun cemara bentuknya seperti jarum dan punya lapisan lilin supaya airnya tidak gampang habis saat cuaca panas atau dingin.";
-    private const string FactMature = "Pohon cemara kita sudah tumbuh besar dan rimbun! Pohon ini sangat hebat karena bisa menyerap banyak udara kotor dan menghasilkan oksigen bersih untuk kita hirup setiap hari.";
-    private const string FactHarvest = "Kerja bagus! Kayunya sudah selesai dipanen. Kayu cemara ini sangat kuat untuk bahan bangunan dan wangi getahnya khas. Mari kita panggil truk dinas untuk mengangkutnya!";
-    private const string FactTruck = "Truk dinas kehutanan sudah tiba! Ayo kita muat gelondongan kayu cemara ini ke atas bak truk.";
-    private const string FactReplant = "Kayu sudah berhasil diangkut ke tempat pengolahan. Lahan sekarang sudah bersih, ayo kita tanam pohon baru untuk reboisasi!";
+    private const string FactWelcome = "Hello! I am Byan. Let's learn how a pine tree grows from a tiny seed, take care of it, and see how it helps our forest. Click the Plant button to get started!";
+    private const string FactSeed = "Let's plant this pine seed into the soil. Pine seeds actually have tiny wings so the wind can carry them far away to grow in new places.";
+    private const string FactSapling = "Look, our sprout is growing! Its roots are taking in water from the soil, and the little green needles are soaking up sunlight to make food.";
+    private const string FactYoung = "The trunk is getting stronger! Pine leaves look like needles with a waxy coat, which helps the tree save water in both hot and freezing weather.";
+    private const string FactMature = "Our pine tree is fully grown! These trees are wonderful because they clean the air and produce fresh oxygen for us to breathe every day.";
+    private const string FactHarvest = "Great job! The timber is ready. Pine wood is strong and smells wonderful. Now let's call the forestry truck to transport the log!";
+    private const string FactTruck = "The forestry truck has arrived! Let's load this pine log onto the truck bed.";
+    private const string FactReplant = "The wood has been safely delivered to the processing center. The land is clear now, so let's plant a new tree for reforestation!";
 
     public TreeState CurrentStage => currentStage;
     public int CurrentWaterCount => currentWaterCount;
@@ -72,6 +73,10 @@ public class TreeSimulationManager : MonoBehaviour
     private void Start()
     {
         ResetToEmpty();
+        if (dialogueManager != null)
+        {
+            dialogueManager.ShowDialogue("Byan", FactWelcome);
+        }
     }
 
     public void OnPrimaryActionButtonClicked()
@@ -221,7 +226,7 @@ public class TreeSimulationManager : MonoBehaviour
             case 1:
                 currentStage = TreeState.Stage1;
                 targetScale = stage1Scale;
-                stageName = "Sapling (Tunas Cemara)";
+                stageName = "Sapling (Sprout)";
                 factText = FactSapling;
                 ActivateStageModel(1);
                 break;
@@ -229,7 +234,7 @@ public class TreeSimulationManager : MonoBehaviour
             case 2:
                 currentStage = TreeState.Stage2;
                 targetScale = stage2Scale;
-                stageName = "Young Pine (Batang Kecil)";
+                stageName = "Young Pine (Growing)";
                 factText = FactYoung;
                 ActivateStageModel(2);
                 break;
@@ -237,7 +242,7 @@ public class TreeSimulationManager : MonoBehaviour
             default:
                 currentStage = TreeState.MaxGrown;
                 targetScale = maxGrownScale;
-                stageName = "Mature Pine (Cemara Dewasa)";
+                stageName = "Mature Pine (Ready)";
                 factText = FactMature;
                 ActivateStageModel(3);
                 break;
@@ -292,9 +297,9 @@ public class TreeSimulationManager : MonoBehaviour
 
         if (uiManager != null)
         {
-            uiManager.SetPrimaryButton("Angkut Kayu", true);
+            uiManager.SetPrimaryButton("Transport Wood", true);
             uiManager.SetAxeButton(false);
-            uiManager.UpdateGrowthProgress(0, MaxWaterCount, "Felled Log (Panen)");
+            uiManager.UpdateGrowthProgress(0, MaxWaterCount, "Felled Log (Harvest)");
         }
     }
 
@@ -305,7 +310,7 @@ public class TreeSimulationManager : MonoBehaviour
             isLogTransported = true;
             if (uiManager != null)
             {
-                uiManager.SetPrimaryButton("Tanam Lagi", true);
+                uiManager.SetPrimaryButton("Plant Again", true);
             }
             return;
         }
@@ -313,7 +318,7 @@ public class TreeSimulationManager : MonoBehaviour
         isActionInProgress = true;
         if (uiManager != null)
         {
-            uiManager.SetPrimaryButton("Mengangkut...", false);
+            uiManager.SetPrimaryButton("Transporting...", false);
         }
 
         if (dialogueManager != null)
@@ -335,8 +340,8 @@ public class TreeSimulationManager : MonoBehaviour
 
             if (uiManager != null)
             {
-                uiManager.SetPrimaryButton("Tanam Lagi", true);
-                uiManager.UpdateGrowthProgress(0, MaxWaterCount, "Lahan Bersih (Reboisasi)");
+                uiManager.SetPrimaryButton("Plant Again", true);
+                uiManager.UpdateGrowthProgress(0, MaxWaterCount, "Clear Land (Reforestation)");
             }
 
             if (dialogueManager != null)
@@ -506,7 +511,7 @@ public class TreeSimulationManager : MonoBehaviour
 
         if (uiManager != null)
         {
-            uiManager.SetPrimaryButton("Angkut Kayu", true);
+            uiManager.SetPrimaryButton("Transport Wood", true);
         }
 
         currentAnimationCoroutine = null;
