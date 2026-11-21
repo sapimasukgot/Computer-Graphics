@@ -859,14 +859,14 @@ public static class SceneSetupWizard
         dialoguePanel = new GameObject("DialogueBox", typeof(RectTransform));
         dialoguePanel.transform.SetParent(canvasObj.transform, false);
         RectTransform diagRt = dialoguePanel.GetComponent<RectTransform>();
-        diagRt.anchorMin = new Vector2(0.5f, 0f);
-        diagRt.anchorMax = new Vector2(0.5f, 0f);
-        diagRt.pivot = new Vector2(0.5f, 0f);
-        diagRt.anchoredPosition = new Vector2(0f, 175f);
-        diagRt.sizeDelta = new Vector2(860f, 135f);
+        diagRt.anchorMin = new Vector2(0.5f, 1f);
+        diagRt.anchorMax = new Vector2(0.5f, 1f);
+        diagRt.pivot = new Vector2(0.5f, 1f);
+        diagRt.anchoredPosition = new Vector2(0f, -100f);
+        diagRt.sizeDelta = new Vector2(940f, 150f);
 
         Image diagBg = dialoguePanel.AddComponent<Image>();
-        diagBg.color = new Color(0.08f, 0.12f, 0.16f, 0.93f);
+        diagBg.color = new Color(0.08f, 0.12f, 0.16f, 0.94f);
 
         GameObject badgeObj = new GameObject("SpeakerBadge", typeof(RectTransform));
         badgeObj.transform.SetParent(dialoguePanel.transform, false);
@@ -874,8 +874,8 @@ public static class SceneSetupWizard
         badgeRt.anchorMin = new Vector2(0f, 1f);
         badgeRt.anchorMax = new Vector2(0f, 1f);
         badgeRt.pivot = new Vector2(0f, 1f);
-        badgeRt.anchoredPosition = new Vector2(18f, -12f);
-        badgeRt.sizeDelta = new Vector2(140f, 32f);
+        badgeRt.anchoredPosition = new Vector2(30f, -14f);
+        badgeRt.sizeDelta = new Vector2(130f, 32f);
 
         Image badgeBg = badgeObj.AddComponent<Image>();
         badgeBg.color = new Color(0.14f, 0.45f, 0.24f);
@@ -899,14 +899,14 @@ public static class SceneSetupWizard
         bodyRt.anchorMin = new Vector2(0f, 0f);
         bodyRt.anchorMax = new Vector2(1f, 1f);
         bodyRt.pivot = new Vector2(0.5f, 0.5f);
-        bodyRt.offsetMin = new Vector2(24f, 16f);
-        bodyRt.offsetMax = new Vector2(-150f, -48f);
+        bodyRt.offsetMin = new Vector2(32f, 18f);
+        bodyRt.offsetMax = new Vector2(-165f, -56f);
         dialogueBodyText = bodyObj.AddComponent<TextMeshProUGUI>();
-        dialogueBodyText.fontSize = 18;
-        dialogueBodyText.lineSpacing = 12f;
-        dialogueBodyText.color = Color.white;
+        dialogueBodyText.fontSize = 17;
+        dialogueBodyText.lineSpacing = 8f;
+        dialogueBodyText.color = new Color(0.95f, 0.97f, 0.98f);
 
-        dialogueNextBtn = CreateUIButton(dialoguePanel.transform, "DialogueNextButton", "Skip ▶", new Vector2(1f, 0f), new Vector2(-20f, 16f), new Vector2(120f, 40f), new Color(0.18f, 0.38f, 0.48f));
+        dialogueNextBtn = CreateUIButton(dialoguePanel.transform, "DialogueNextButton", "Lewati >>", new Vector2(1f, 0f), new Vector2(-28f, 18f), new Vector2(125f, 42f), new Color(0.18f, 0.38f, 0.48f));
         dialogueNextBtnText = dialogueNextBtn.GetComponentInChildren<TMP_Text>();
         dialogueNextBtnText.fontSize = 16;
 
