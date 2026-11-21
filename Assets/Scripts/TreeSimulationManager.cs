@@ -15,6 +15,7 @@ public class TreeSimulationManager : MonoBehaviour
     }
 
     [SerializeField] private UIManager uiManager;
+    [SerializeField] private ByanCharacterController byanCharacter;
     [SerializeField] private Button primaryActionButton;
     [SerializeField] private Button axeActionButton;
 
@@ -39,6 +40,7 @@ public class TreeSimulationManager : MonoBehaviour
     private int currentWaterCount = 0;
     private const int MaxWaterCount = 3;
     private Coroutine currentAnimationCoroutine;
+    private bool isActionInProgress = false;
 
     public TreeState CurrentStage => currentStage;
     public int CurrentWaterCount => currentWaterCount;
@@ -63,24 +65,69 @@ public class TreeSimulationManager : MonoBehaviour
 
     public void OnPrimaryActionButtonClicked()
     {
+        if (isActionInProgress)
+        {
+            return;
+        }
+
         if (currentStage == TreeState.Empty || currentStage == TreeState.Felled)
         {
-            PlantSeed();
+            if (byanCharacter != null)
+            {
+                isActionInProgress = true;
+                byanCharacter.PlayPlantAnimation(() =>
+                {
+                    PlantSeed();
+                    isActionInProgress = false;
+                });
+            }
+            else
+            {
+                PlantSeed();
+            }
         }
         else if (currentStage != TreeState.MaxGrown)
         {
-            WaterTree();
+            if (byanCharacter != null)
+            {
+                isActionInProgress = true;
+                byanCharacter.PlayWaterAnimation(() =>
+                {
+                    WaterTree();
+                    isActionInProgress = false;
+                });
+            }
+            else
+            {
+                WaterTree();
+            }
         }
     }
 
     public void OnAxeButtonClicked()
     {
+        if (isActionInProgress)
+        {
+            return;
+        }
+
         if (currentStage == TreeState.Empty || currentStage == TreeState.Felled)
         {
             return;
         }
 
-        ChopTree();
+        if (byanCharacter != null)
+        {
+            isActionInProgress = true;
+            byanCharacter.PlayChopAnimation(
+                () => { ChopTree(); },
+                () => { isActionInProgress = false; }
+            );
+        }
+        else
+        {
+            ChopTree();
+        }
     }
 
     public void PlantSeed()
@@ -186,7 +233,7 @@ public class TreeSimulationManager : MonoBehaviour
 
         if (treeRoot != null)
         {
-            currentAnimationCoroutine = StartCoroutine(AnimateChopWithLog(treeRoot, transitionDuration));
+            currentAnimationCoroutine = StartCoroutine(AnimateTreeFallSequence(treeRoot));
         }
         else
         {
@@ -284,19 +331,53 @@ public class TreeSimulationManager : MonoBehaviour
         currentAnimationCoroutine = null;
     }
 
-    private IEnumerator AnimateChopWithLog(Transform target, float duration)
+    private IEnumerator AnimateTreeFallSequence(Transform target)
     {
-        Vector3 initialScale = target.localScale;
-        Quaternion initialRotation = target.localRotation;
-        Quaternion targetRotation = initialRotation * Quaternion.Euler(0f, 0f, 75f);
         float elapsed = 0f;
-
-        while (elapsed < duration)
+        float creakDuration = 0.35f;
+        while (elapsed < creakDuration)
         {
             elapsed += Time.deltaTime;
-            float progress = Mathf.Clamp01(elapsed / duration);
-            target.localRotation = Quaternion.Slerp(initialRotation, targetRotation, progress);
+            float t = elapsed / creakDuration;
+            float angle = Mathf.Lerp(0f, -7f, t * t);
+            target.localRotation = Quaternion.Euler(0f, 0f, angle);
             yield return null;
+        }
+
+        elapsed = 0f;
+        float fallDuration = 0.50f;
+        while (elapsed < fallDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = elapsed / fallDuration;
+            float fallProgress = Mathf.Pow(t, 2.6f);
+            float angle = Mathf.Lerp(-7f, -88f, fallProgress);
+            target.localRotation = Quaternion.Euler(0f, 0f, angle);
+            yield return null;
+        }
+
+        if (chopParticle != null)
+        {
+            chopParticle.Play();
+        }
+
+        elapsed = 0f;
+        float bounceDuration = 0.22f;
+        while (elapsed < bounceDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = elapsed / bounceDuration;
+            float bounceAngle = Mathf.Sin(t * Mathf.PI) * 4.5f;
+            target.localRotation = Quaternion.Euler(0f, 0f, -88f + bounceAngle);
+            yield return null;
+        }
+
+        target.localRotation = Quaternion.Euler(0f, 0f, -88f);
+        yield return new WaitForSeconds(0.25f);
+
+        if (chopParticle != null)
+        {
+            chopParticle.Play();
         }
 
         ActivateStageModel(4);
