@@ -17,6 +17,7 @@ public class TreeSimulationManager : MonoBehaviour
     [SerializeField] private UIManager uiManager;
     [SerializeField] private ByanCharacterController byanCharacter;
     [SerializeField] private DialogueManager dialogueManager;
+    [SerializeField] private TruckController truckController;
     [SerializeField] private Button primaryActionButton;
     [SerializeField] private Button axeActionButton;
 
@@ -42,12 +43,15 @@ public class TreeSimulationManager : MonoBehaviour
     private const int MaxWaterCount = 3;
     private Coroutine currentAnimationCoroutine;
     private bool isActionInProgress = false;
+    private bool isLogTransported = false;
 
     private const string FactSeed = "Halo! Ayo kita tanam benih cemara ini ke dalam tanah. Uniknya, biji cemara punya sayap kecil supaya bisa terbang terbawa angin dan tumbuh di tempat baru.";
     private const string FactSapling = "Lihat, tunasnya sudah mulai tumbuh! Akarnya mulai mencari air di tanah, dan daun hijaunya mulai memasak makanan dari sinar matahari.";
     private const string FactYoung = "Wah, batangnya makin kokoh! Tahu tidak, daun cemara bentuknya seperti jarum dan punya lapisan lilin supaya airnya tidak gampang habis saat cuaca panas atau dingin.";
     private const string FactMature = "Pohon cemara kita sudah tumbuh besar dan rimbun! Pohon ini sangat hebat karena bisa menyerap banyak udara kotor dan menghasilkan oksigen bersih untuk kita hirup setiap hari.";
-    private const string FactHarvest = "Kerja bagus! Kayunya sudah selesai dipanen. Kayu cemara ini sangat kuat untuk bahan bangunan dan wangi getahnya khas. Tapi ingat ya, kita harus selalu menanam pohon baru agar hutan kita tetap hijau dan asri!";
+    private const string FactHarvest = "Kerja bagus! Kayunya sudah selesai dipanen. Kayu cemara ini sangat kuat untuk bahan bangunan dan wangi getahnya khas. Mari kita panggil truk dinas untuk mengangkutnya!";
+    private const string FactTruck = "Truk dinas kehutanan sudah tiba! Ayo kita muat gelondongan kayu cemara ini ke atas bak truk.";
+    private const string FactReplant = "Kayu sudah berhasil diangkut ke tempat pengolahan. Lahan sekarang sudah bersih, ayo kita tanam pohon baru untuk reboisasi!";
 
     public TreeState CurrentStage => currentStage;
     public int CurrentWaterCount => currentWaterCount;
@@ -77,7 +81,7 @@ public class TreeSimulationManager : MonoBehaviour
             return;
         }
 
-        if (currentStage == TreeState.Empty || currentStage == TreeState.Felled)
+        if (currentStage == TreeState.Empty)
         {
             if (byanCharacter != null)
             {
@@ -91,6 +95,29 @@ public class TreeSimulationManager : MonoBehaviour
             else
             {
                 PlantSeed();
+            }
+        }
+        else if (currentStage == TreeState.Felled)
+        {
+            if (!isLogTransported)
+            {
+                TransportLogWithTruck();
+            }
+            else
+            {
+                if (byanCharacter != null)
+                {
+                    isActionInProgress = true;
+                    byanCharacter.PlayPlantAnimation(() =>
+                    {
+                        PlantSeed();
+                        isActionInProgress = false;
+                    });
+                }
+                else
+                {
+                    PlantSeed();
+                }
             }
         }
         else if (currentStage != TreeState.MaxGrown)
@@ -141,6 +168,7 @@ public class TreeSimulationManager : MonoBehaviour
     {
         currentStage = TreeState.Seedling;
         currentWaterCount = 0;
+        isLogTransported = false;
 
         if (treeRoot != null)
         {
@@ -246,6 +274,7 @@ public class TreeSimulationManager : MonoBehaviour
 
         currentStage = TreeState.Felled;
         currentWaterCount = 0;
+        isLogTransported = false;
 
         if (currentAnimationCoroutine != null)
         {
@@ -263,16 +292,70 @@ public class TreeSimulationManager : MonoBehaviour
 
         if (uiManager != null)
         {
-            uiManager.SetPrimaryButton("Plant Again", true);
+            uiManager.SetPrimaryButton("Angkut Kayu", true);
             uiManager.SetAxeButton(false);
             uiManager.UpdateGrowthProgress(0, MaxWaterCount, "Felled Log (Panen)");
         }
+    }
+
+    public void TransportLogWithTruck()
+    {
+        if (truckController == null)
+        {
+            isLogTransported = true;
+            if (uiManager != null)
+            {
+                uiManager.SetPrimaryButton("Tanam Lagi", true);
+            }
+            return;
+        }
+
+        isActionInProgress = true;
+        if (uiManager != null)
+        {
+            uiManager.SetPrimaryButton("Mengangkut...", false);
+        }
+
+        if (dialogueManager != null)
+        {
+            dialogueManager.ShowDialogue("Byan", FactTruck);
+        }
+
+        Transform logObj = null;
+        if (felledLogModel != null)
+        {
+            Transform found = felledLogModel.transform.Find("FelledLog");
+            logObj = (found != null) ? found : felledLogModel.transform;
+        }
+
+        truckController.ExecuteTransportSequence(logObj, () =>
+        {
+            isLogTransported = true;
+            isActionInProgress = false;
+
+            if (uiManager != null)
+            {
+                uiManager.SetPrimaryButton("Tanam Lagi", true);
+                uiManager.UpdateGrowthProgress(0, MaxWaterCount, "Lahan Bersih (Reboisasi)");
+            }
+
+            if (dialogueManager != null)
+            {
+                dialogueManager.ShowDialogue("Byan", FactReplant);
+            }
+
+            if (byanCharacter != null)
+            {
+                byanCharacter.PlayCelebrateAnimation();
+            }
+        });
     }
 
     public void ResetToEmpty()
     {
         currentStage = TreeState.Empty;
         currentWaterCount = 0;
+        isLogTransported = false;
 
         if (treeRoot != null)
         {
@@ -321,6 +404,12 @@ public class TreeSimulationManager : MonoBehaviour
         if (felledLogModel != null)
         {
             felledLogModel.SetActive(stageIndex == 4);
+            Transform found = felledLogModel.transform.Find("FelledLog");
+            if (found != null)
+            {
+                found.gameObject.SetActive(stageIndex == 4);
+                found.localPosition = new Vector3(1.10f, 0.12f, 0f);
+            }
         }
     }
 
@@ -413,6 +502,11 @@ public class TreeSimulationManager : MonoBehaviour
         if (dialogueManager != null)
         {
             dialogueManager.ShowDialogue("Byan", FactHarvest);
+        }
+
+        if (uiManager != null)
+        {
+            uiManager.SetPrimaryButton("Angkut Kayu", true);
         }
 
         currentAnimationCoroutine = null;
