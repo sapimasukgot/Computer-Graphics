@@ -45,7 +45,8 @@ public class TreeSimulationManager : MonoBehaviour
     private bool isActionInProgress = false;
     private bool isLogTransported = false;
 
-    private const string FactSeed = "Halo! Ayo kita tanam benih cemara ini ke dalam tanah. Uniknya, biji cemara punya sayap kecil supaya bisa terbang terbawa angin dan tumbuh di tempat baru.";
+    private const string FactWelcome = "Halo! Kenalkan, aku Byan. Mari kita belajar bagaimana pohon cemara tumbuh dari biji kecil, merawatnya, hingga panen dan reboisasi. Yuk klik tombol Tanam untuk mulai!";
+    private const string FactSeed = "Ayo kita tanam benih cemara ini ke dalam tanah. Uniknya, biji cemara punya sayap kecil supaya bisa terbang terbawa angin dan tumbuh di tempat baru.";
     private const string FactSapling = "Lihat, tunasnya sudah mulai tumbuh! Akarnya mulai mencari air di tanah, dan daun hijaunya mulai memasak makanan dari sinar matahari.";
     private const string FactYoung = "Wah, batangnya makin kokoh! Tahu tidak, daun cemara bentuknya seperti jarum dan punya lapisan lilin supaya airnya tidak gampang habis saat cuaca panas atau dingin.";
     private const string FactMature = "Pohon cemara kita sudah tumbuh besar dan rimbun! Pohon ini sangat hebat karena bisa menyerap banyak udara kotor dan menghasilkan oksigen bersih untuk kita hirup setiap hari.";
@@ -72,6 +73,10 @@ public class TreeSimulationManager : MonoBehaviour
     private void Start()
     {
         ResetToEmpty();
+        if (dialogueManager != null)
+        {
+            dialogueManager.ShowDialogue("Byan", FactWelcome);
+        }
     }
 
     public void OnPrimaryActionButtonClicked()

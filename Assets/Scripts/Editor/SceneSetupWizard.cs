@@ -7,6 +7,7 @@ using TMPro;
 
 public static class SceneSetupWizard
 {
+    [MenuItem("Kompgraf/Build Stage 6 Scene (Story & Final Polish)")]
     [MenuItem("Kompgraf/Build Stage 5 Scene (Government Truck)")]
     [MenuItem("Kompgraf/Build Stage 4 Scene (Dialogue System)")]
     [MenuItem("Kompgraf/Build Stage 3 Scene (Day-Night Cycle)")]
@@ -47,7 +48,7 @@ public static class SceneSetupWizard
                          plantParticle, expParticle, chopParticle,
                          dirLight, mainCam, starField, truckController);
 
-        EditorUtility.DisplayDialog("Kompgraf Stage 5", "Stage 5 (Government Truck) Built Successfully!\n\n✓ 3D Low-Poly Retro Forestry Government Truck\n✓ Rotating 6-Wheel Suspension & Cabin Details\n✓ Cinematic Drive-In, Log-Loading & Departure Animation\n✓ Interactive 'Angkut Kayu' & 'Tanam Lagi' Action Flow\n✓ Educational Reforestation Narration by Byan", "OK");
+        EditorUtility.DisplayDialog("Kompgraf Stage 6", "Stage 6 (Story Integration & Final Polish) Built Successfully!\n\n✓ Tim Pengembang: Edgar, Alif, Dave, Chelsea\n✓ Welcome & Interactive Botanical Narrative Byan\n✓ Complete Life Cycle: Seed -> Mature -> Harvest -> Truck Transport -> Replant\n✓ Day-Night Orbit, Pixelation Shaders, & Particle Physics\n✓ Full Polish and Zero Errors", "OK");
     }
 
     [MenuItem("Kompgraf/Fix EventSystem Input Module")]
@@ -1297,6 +1298,20 @@ public static class SceneSetupWizard
         uiSo.FindProperty("creditsCloseButton").objectReferenceValue = creditsCloseBtn;
         uiSo.FindProperty("teamListText").objectReferenceValue = teamText;
         uiSo.FindProperty("exitButton").objectReferenceValue = exitBtn;
+
+        SerializedProperty tmProp = uiSo.FindProperty("teamMembers");
+        if (tmProp != null)
+        {
+            tmProp.arraySize = 4;
+            tmProp.GetArrayElementAtIndex(0).FindPropertyRelative("memberName").stringValue = "Edgar Jason Husin";
+            tmProp.GetArrayElementAtIndex(0).FindPropertyRelative("studentId").stringValue = "245150201111047";
+            tmProp.GetArrayElementAtIndex(1).FindPropertyRelative("memberName").stringValue = "Muhammad Alif Hisyam";
+            tmProp.GetArrayElementAtIndex(1).FindPropertyRelative("studentId").stringValue = "245150207111100";
+            tmProp.GetArrayElementAtIndex(2).FindPropertyRelative("memberName").stringValue = "Dave Carnegie Ongsah";
+            tmProp.GetArrayElementAtIndex(2).FindPropertyRelative("studentId").stringValue = "245150200111070";
+            tmProp.GetArrayElementAtIndex(3).FindPropertyRelative("memberName").stringValue = "Chelsea Kimiko Chan";
+            tmProp.GetArrayElementAtIndex(3).FindPropertyRelative("studentId").stringValue = "245150201111023";
+        }
         uiSo.ApplyModifiedProperties();
 
         SerializedObject simSo = new SerializedObject(simMgr);

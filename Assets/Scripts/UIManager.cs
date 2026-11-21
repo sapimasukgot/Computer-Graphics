@@ -32,11 +32,10 @@ public class UIManager : MonoBehaviour
 
     [SerializeField] private TeamMember[] teamMembers = new TeamMember[]
     {
-        new TeamMember { memberName = "Student Name 1", studentId = "NIM 2100000001" },
-        new TeamMember { memberName = "Student Name 2", studentId = "NIM 2100000002" },
-        new TeamMember { memberName = "Student Name 3", studentId = "NIM 2100000003" },
-        new TeamMember { memberName = "Student Name 4", studentId = "NIM 2100000004" },
-        new TeamMember { memberName = "Student Name 5", studentId = "NIM 2100000005" }
+        new TeamMember { memberName = "Edgar Jason Husin", studentId = "245150201111047" },
+        new TeamMember { memberName = "Muhammad Alif Hisyam", studentId = "245150207111100" },
+        new TeamMember { memberName = "Dave Carnegie Ongsah", studentId = "245150200111070" },
+        new TeamMember { memberName = "Chelsea Kimiko Chan", studentId = "245150201111023" }
     };
 
     private void Awake()
