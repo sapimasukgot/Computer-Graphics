@@ -19,6 +19,10 @@ public class UIManager : MonoBehaviour
 
     [SerializeField] private TMP_Text growthProgressText;
 
+    [SerializeField] private Button timeCycleButton;
+    [SerializeField] private TMP_Text timeCycleButtonText;
+    [SerializeField] private DayNightCycleManager dayNightManager;
+
     [SerializeField] private GameObject creditsPanel;
     [SerializeField] private Button creditsOpenButton;
     [SerializeField] private Button creditsCloseButton;
@@ -51,6 +55,11 @@ public class UIManager : MonoBehaviour
         {
             exitButton.onClick.AddListener(QuitApplication);
         }
+
+        if (timeCycleButton != null)
+        {
+            timeCycleButton.onClick.AddListener(OnTimeCycleButtonClicked);
+        }
     }
 
     private void Start()
@@ -60,6 +69,20 @@ public class UIManager : MonoBehaviour
         if (creditsPanel != null)
         {
             creditsPanel.SetActive(false);
+        }
+
+        if (dayNightManager != null)
+        {
+            dayNightManager.OnTimeChanged += UpdateTimeCycleButtonText;
+            UpdateTimeCycleButtonText(dayNightManager.GetTimePeriodName());
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (dayNightManager != null)
+        {
+            dayNightManager.OnTimeChanged -= UpdateTimeCycleButtonText;
         }
     }
 
@@ -89,6 +112,22 @@ public class UIManager : MonoBehaviour
         if (growthProgressText != null)
         {
             growthProgressText.text = $"Stage: {stageName} ({currentWater}/{maxWater})";
+        }
+    }
+
+    private void OnTimeCycleButtonClicked()
+    {
+        if (dayNightManager != null)
+        {
+            dayNightManager.CycleNextPreset();
+        }
+    }
+
+    private void UpdateTimeCycleButtonText(string periodName)
+    {
+        if (timeCycleButtonText != null)
+        {
+            timeCycleButtonText.text = periodName;
         }
     }
 
