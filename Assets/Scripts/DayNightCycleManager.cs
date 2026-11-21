@@ -133,19 +133,19 @@ public class DayNightCycleManager : MonoBehaviour
         string baseName;
         if (timeOfDay >= 5f && timeOfDay < 10f)
         {
-            baseName = "Pagi";
+            baseName = "Morning";
         }
         else if (timeOfDay >= 10f && timeOfDay < 16f)
         {
-            baseName = "Siang";
+            baseName = "Afternoon";
         }
         else if (timeOfDay >= 16f && timeOfDay < 19.5f)
         {
-            baseName = "Senja";
+            baseName = "Sunset";
         }
         else
         {
-            baseName = "Malam";
+            baseName = "Night";
         }
 
         return autoCycle ? $"{baseName} [Auto]" : $"{baseName} [Manual]";

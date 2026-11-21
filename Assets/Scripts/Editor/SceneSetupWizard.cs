@@ -48,7 +48,7 @@ public static class SceneSetupWizard
                          plantParticle, expParticle, chopParticle,
                          dirLight, mainCam, starField, truckController);
 
-        EditorUtility.DisplayDialog("Kompgraf Stage 6", "Stage 6 (Story Integration & Final Polish) Built Successfully!\n\n✓ Tim Pengembang: Edgar, Alif, Dave, Chelsea\n✓ Welcome & Interactive Botanical Narrative Byan\n✓ Complete Life Cycle: Seed -> Mature -> Harvest -> Truck Transport -> Replant\n✓ Day-Night Orbit, Pixelation Shaders, & Particle Physics\n✓ Full Polish and Zero Errors", "OK");
+        EditorUtility.DisplayDialog("Kompgraf Stage 6", "Stage 6 (Story Integration & Final Polish) Built Successfully!\n\n✓ Consistent English Interface & Educational Dialogue\n✓ Development Team: Edgar, Alif, Dave, Chelsea\n✓ Complete Life Cycle: Plant -> Water -> Chop -> Transport -> Replant\n✓ Day-Night Orbit, Pixelation Shaders, & Particle Physics\n✓ Full Polish and Zero Errors", "OK");
     }
 
     [MenuItem("Kompgraf/Fix EventSystem Input Module")]
@@ -1032,7 +1032,10 @@ public static class SceneSetupWizard
         topRt.anchorMax = new Vector2(1f, 1f);
         topRt.pivot = new Vector2(0.5f, 1f);
         topRt.anchoredPosition = new Vector2(0f, 0f);
-        topRt.sizeDelta = new Vector2(-80f, 90f);
+        topRt.sizeDelta = new Vector2(0f, 68f);
+
+        Image topBarBg = topBar.AddComponent<Image>();
+        topBarBg.color = new Color(0.06f, 0.09f, 0.12f, 0.92f);
 
         GameObject titleObj = new GameObject("TitleText", typeof(RectTransform));
         titleObj.transform.SetParent(topBar.transform, false);
@@ -1040,13 +1043,13 @@ public static class SceneSetupWizard
         titleRt.anchorMin = new Vector2(0f, 0.5f);
         titleRt.anchorMax = new Vector2(0f, 0.5f);
         titleRt.pivot = new Vector2(0f, 0.5f);
-        titleRt.anchoredPosition = new Vector2(0f, 0f);
-        titleRt.sizeDelta = new Vector2(500f, 50f);
+        titleRt.anchoredPosition = new Vector2(28f, 0f);
+        titleRt.sizeDelta = new Vector2(460f, 44f);
         TMP_Text titleText = titleObj.AddComponent<TextMeshProUGUI>();
-        titleText.text = "Edukasi Pohon Cemara Bersama Byan";
-        titleText.fontSize = 28;
+        titleText.text = "Pine Tree Life Cycle with Byan";
+        titleText.fontSize = 22;
         titleText.fontStyle = FontStyles.Bold;
-        titleText.color = Color.white;
+        titleText.color = new Color(0.98f, 0.98f, 0.98f);
 
         GameObject growthObj = new GameObject("GrowthProgressText", typeof(RectTransform));
         growthObj.transform.SetParent(topBar.transform, false);
@@ -1054,20 +1057,21 @@ public static class SceneSetupWizard
         growthRt.anchorMin = new Vector2(0.5f, 0.5f);
         growthRt.anchorMax = new Vector2(0.5f, 0.5f);
         growthRt.pivot = new Vector2(0.5f, 0.5f);
-        growthRt.anchoredPosition = new Vector2(-60f, 0f);
-        growthRt.sizeDelta = new Vector2(440f, 45f);
+        growthRt.anchoredPosition = new Vector2(0f, 0f);
+        growthRt.sizeDelta = new Vector2(440f, 44f);
         growthText = growthObj.AddComponent<TextMeshProUGUI>();
-        growthText.text = "Tahap: Siap Menanam (0/3)";
-        growthText.fontSize = 22;
+        growthText.text = "Stage: Ready to Plant (0/3)";
+        growthText.fontSize = 19;
+        growthText.fontStyle = FontStyles.Bold;
         growthText.alignment = TextAlignmentOptions.Center;
-        growthText.color = new Color(0.82f, 0.95f, 0.82f);
+        growthText.color = new Color(0.80f, 0.95f, 0.82f);
 
-        timeCycleBtn = CreateUIButton(topBar.transform, "TimeCycleButton", "Siang [Auto]", new Vector2(1f, 0.5f), new Vector2(-320f, 0f), new Vector2(150f, 48f), new Color(0.18f, 0.28f, 0.42f));
+        timeCycleBtn = CreateUIButton(topBar.transform, "TimeCycleButton", "Afternoon [Auto]", new Vector2(1f, 0.5f), new Vector2(-310f, 0f), new Vector2(145f, 44f), new Color(0.16f, 0.28f, 0.38f));
         timeCycleBtnText = timeCycleBtn.GetComponentInChildren<TMP_Text>();
-        timeCycleBtnText.fontSize = 17;
+        timeCycleBtnText.fontSize = 15;
 
-        creditsOpenBtn = CreateUIButton(topBar.transform, "CreditsButton", "Credits", new Vector2(1f, 0.5f), new Vector2(-160f, 0f), new Vector2(130f, 48f), new Color(0.18f, 0.28f, 0.32f));
-        exitBtn = CreateUIButton(topBar.transform, "ExitButton", "Exit", new Vector2(1f, 0.5f), new Vector2(-20f, 0f), new Vector2(120f, 48f), new Color(0.28f, 0.38f, 0.44f));
+        creditsOpenBtn = CreateUIButton(topBar.transform, "CreditsButton", "Credits", new Vector2(1f, 0.5f), new Vector2(-170f, 0f), new Vector2(115f, 44f), new Color(0.18f, 0.32f, 0.36f));
+        exitBtn = CreateUIButton(topBar.transform, "ExitButton", "Exit", new Vector2(1f, 0.5f), new Vector2(-40f, 0f), new Vector2(100f, 44f), new Color(0.35f, 0.22f, 0.26f));
 
         dialoguePanel = new GameObject("DialogueBox", typeof(RectTransform));
         dialoguePanel.transform.SetParent(canvasObj.transform, false);
@@ -1075,7 +1079,7 @@ public static class SceneSetupWizard
         diagRt.anchorMin = new Vector2(0.5f, 1f);
         diagRt.anchorMax = new Vector2(0.5f, 1f);
         diagRt.pivot = new Vector2(0.5f, 1f);
-        diagRt.anchoredPosition = new Vector2(0f, -100f);
+        diagRt.anchoredPosition = new Vector2(0f, -80f);
         diagRt.sizeDelta = new Vector2(940f, 150f);
 
         Image diagBg = dialoguePanel.AddComponent<Image>();
@@ -1119,7 +1123,7 @@ public static class SceneSetupWizard
         dialogueBodyText.lineSpacing = 8f;
         dialogueBodyText.color = new Color(0.95f, 0.97f, 0.98f);
 
-        dialogueNextBtn = CreateUIButton(dialoguePanel.transform, "DialogueNextButton", "Lewati >>", new Vector2(1f, 0f), new Vector2(-28f, 18f), new Vector2(125f, 42f), new Color(0.18f, 0.38f, 0.48f));
+        dialogueNextBtn = CreateUIButton(dialoguePanel.transform, "DialogueNextButton", "Skip >>", new Vector2(1f, 0f), new Vector2(-28f, 18f), new Vector2(125f, 42f), new Color(0.18f, 0.38f, 0.48f));
         dialogueNextBtnText = dialogueNextBtn.GetComponentInChildren<TMP_Text>();
         dialogueNextBtnText.fontSize = 16;
 
@@ -1138,10 +1142,10 @@ public static class SceneSetupWizard
         hlg.childControlWidth = false;
         hlg.childControlHeight = false;
 
-        primaryBtn = CreateUIButton(dock.transform, "PrimaryActionButton", "Tanam", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200f, 64f), new Color(0.18f, 0.49f, 0.2f));
+        primaryBtn = CreateUIButton(dock.transform, "PrimaryActionButton", "Plant", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200f, 64f), new Color(0.18f, 0.49f, 0.2f));
         primaryBtnText = primaryBtn.GetComponentInChildren<TMP_Text>();
 
-        axeBtn = CreateUIButton(dock.transform, "AxeActionButton", "Tebang", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200f, 64f), new Color(0.78f, 0.16f, 0.16f));
+        axeBtn = CreateUIButton(dock.transform, "AxeActionButton", "Chop", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200f, 64f), new Color(0.78f, 0.16f, 0.16f));
         axeBtn.interactable = false;
 
         creditsPanel = new GameObject("CreditsPanel", typeof(RectTransform));
@@ -1172,7 +1176,7 @@ public static class SceneSetupWizard
         mtRt.anchoredPosition = new Vector2(0f, -40f);
         mtRt.sizeDelta = new Vector2(500f, 40f);
         TMP_Text mtText = modalTitle.AddComponent<TextMeshProUGUI>();
-        mtText.text = "TIM PENGEMBANG (KOMGRAF)";
+        mtText.text = "DEVELOPMENT TEAM (COMPUTER GRAPHICS)";
         mtText.fontSize = 24;
         mtText.fontStyle = FontStyles.Bold;
         mtText.alignment = TextAlignmentOptions.Center;
@@ -1190,7 +1194,7 @@ public static class SceneSetupWizard
         teamText.lineSpacing = 16f;
         teamText.color = new Color(0.85f, 0.88f, 0.90f);
 
-        creditsCloseBtn = CreateUIButton(card.transform, "CloseButton", "Tutup", new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(160f, 48f), new Color(0.25f, 0.52f, 0.32f));
+        creditsCloseBtn = CreateUIButton(card.transform, "CloseButton", "Close", new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(160f, 48f), new Color(0.25f, 0.52f, 0.32f));
     }
 
     private static Button CreateUIButton(Transform parent, string name, string label, Vector2 anchor, Vector2 pos, Vector2 size, Color bgColor)
