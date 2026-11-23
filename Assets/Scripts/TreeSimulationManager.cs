@@ -45,14 +45,14 @@ public class TreeSimulationManager : MonoBehaviour
     private bool isActionInProgress = false;
     private bool isLogTransported = false;
 
-    private const string FactWelcome = "Hello! I am Byan. Let's learn how a pine tree grows from a tiny seed, take care of it, and see how it helps our forest. Click the Plant button to get started!";
-    private const string FactSeed = "Let's plant this pine seed into the soil. Pine seeds actually have tiny wings so the wind can carry them far away to grow in new places.";
-    private const string FactSapling = "Look, our sprout is growing! Its roots are taking in water from the soil, and the little green needles are soaking up sunlight to make food.";
-    private const string FactYoung = "The trunk is getting stronger! Pine leaves look like needles with a waxy coat, which helps the tree save water in both hot and freezing weather.";
-    private const string FactMature = "Our pine tree is fully grown! These trees are wonderful because they clean the air and produce fresh oxygen for us to breathe every day.";
-    private const string FactHarvest = "Great job! The timber is ready. Pine wood is strong and smells wonderful. Now let's call the forestry truck to transport the log!";
-    private const string FactTruck = "The forestry truck has arrived! Let's load this pine log onto the truck bed.";
-    private const string FactReplant = "The wood has been safely delivered to the processing center. The land is clear now, so let's plant a new tree for reforestation!";
+    private const string FactWelcome = "Welcome to Plantopia! I am Tibby, your forestry companion. Here, we experience the pine tree life cycle through caring for nature firsthand. Let's start by planting our first seed!";
+    private const string FactSeed = "Our pine seed is in the soil! Pine seeds have aerodynamic winged shapes so mountain breezes can carry them to new ground. Now, let's give it water so its roots can wake up!";
+    private const string FactSapling = "Look at our little sprout! Its roots are drawing water from the soil while green needles begin photosynthesis. Hands-on care is how every great forest begins!";
+    private const string FactYoung = "Our young pine is growing stronger! Its slender waxy needles prevent water loss during hot dry spells and cold mountain frost. One more watering to reach full maturity!";
+    private const string FactMature = "Magnificent! A fully grown pine stands tall. In our ecosystem, mature pines capture carbon and generate clean oxygen. When grown sustainably, they also provide vital timber for society.";
+    private const string FactHarvest = "Timber harvested responsibly! Sustainable forestry means utilizing wood for human needs while honoring nature through immediate replanting. Let's call the transport truck!";
+    private const string FactTruck = "Here is the forestry truck! It transports the timber to the processing center, clearing the soil plot for the next generation of trees.";
+    private const string FactReplant = "Timber delivered, and our soil plot is clear! This is the heart of Plantopia: for every tree we harvest, we plant another so our planet stays green forever. Ready to plant again?";
 
     public TreeState CurrentStage => currentStage;
     public int CurrentWaterCount => currentWaterCount;
@@ -75,7 +75,7 @@ public class TreeSimulationManager : MonoBehaviour
         ResetToEmpty();
         if (dialogueManager != null)
         {
-            dialogueManager.ShowDialogue("Byan", FactWelcome);
+            dialogueManager.ShowDialogue("Tibby", FactWelcome);
         }
     }
 
@@ -199,7 +199,7 @@ public class TreeSimulationManager : MonoBehaviour
 
         if (dialogueManager != null)
         {
-            dialogueManager.ShowDialogue("Byan", FactSeed);
+            dialogueManager.ShowDialogue("Tibby", FactSeed);
         }
     }
 
@@ -266,7 +266,7 @@ public class TreeSimulationManager : MonoBehaviour
 
         if (dialogueManager != null)
         {
-            dialogueManager.ShowDialogue("Byan", factText);
+            dialogueManager.ShowDialogue("Tibby", factText);
         }
     }
 
@@ -323,7 +323,7 @@ public class TreeSimulationManager : MonoBehaviour
 
         if (dialogueManager != null)
         {
-            dialogueManager.ShowDialogue("Byan", FactTruck);
+            dialogueManager.ShowDialogue("Tibby", FactTruck);
         }
 
         Transform logObj = null;
@@ -346,7 +346,7 @@ public class TreeSimulationManager : MonoBehaviour
 
             if (dialogueManager != null)
             {
-                dialogueManager.ShowDialogue("Byan", FactReplant);
+                dialogueManager.ShowDialogue("Tibby", FactReplant);
             }
 
             if (byanCharacter != null)
@@ -506,7 +506,7 @@ public class TreeSimulationManager : MonoBehaviour
 
         if (dialogueManager != null)
         {
-            dialogueManager.ShowDialogue("Byan", FactHarvest);
+            dialogueManager.ShowDialogue("Tibby", FactHarvest);
         }
 
         if (uiManager != null)

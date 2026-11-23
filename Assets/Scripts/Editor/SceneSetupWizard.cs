@@ -1,18 +1,55 @@
 using System;
 using UnityEngine;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using TMPro;
 
+[InitializeOnLoad]
 public static class SceneSetupWizard
 {
+    static SceneSetupWizard()
+    {
+        EditorApplication.delayCall += AutoCheckAndBuild;
+        EditorApplication.playModeStateChanged += OnPlayModeChanged;
+    }
+
+    private static void AutoCheckAndBuild()
+    {
+        if (!EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            GameObject cp = GameObject.Find("CreditsPanel");
+            if (cp != null && cp.activeSelf)
+            {
+                cp.SetActive(false);
+            }
+
+            if (GameObject.Find("ByanCharacter") == null || GameObject.Find("GovernmentTruck") == null)
+            {
+                BuildScene();
+            }
+        }
+    }
+
+    private static void OnPlayModeChanged(PlayModeStateChange state)
+    {
+        if (state == PlayModeStateChange.ExitingEditMode)
+        {
+            GameObject cp = GameObject.Find("CreditsPanel");
+            if (cp != null && cp.activeSelf)
+            {
+                cp.SetActive(false);
+            }
+
+            if (GameObject.Find("ByanCharacter") == null || GameObject.Find("GovernmentTruck") == null)
+            {
+                BuildScene();
+            }
+        }
+    }
+
     [MenuItem("Kompgraf/Build Stage 6 Scene (Story & Final Polish)")]
-    [MenuItem("Kompgraf/Build Stage 5 Scene (Government Truck)")]
-    [MenuItem("Kompgraf/Build Stage 4 Scene (Dialogue System)")]
-    [MenuItem("Kompgraf/Build Stage 3 Scene (Day-Night Cycle)")]
-    [MenuItem("Kompgraf/Build Stage 2 Scene (Byan & Actions)")]
-    [MenuItem("Kompgraf/Build Stage 1 Scene (3D Pixelated Pine & Mountains)")]
     public static void BuildScene()
     {
         SetupCamera(out Camera mainCam);
@@ -50,7 +87,17 @@ public static class SceneSetupWizard
                          dirLight, mainCam, starField, truckController,
                          headerFont, captionFont);
 
-        EditorUtility.DisplayDialog("Kompgraf Stage 6", "Stage 6 (Story Integration & Final Polish) Built Successfully!\n\n✓ Consistent English Interface & Educational Dialogue\n✓ Development Team: Edgar, Alif, Dave, Chelsea\n✓ Complete Life Cycle: Plant -> Water -> Chop -> Transport -> Replant\n✓ Day-Night Orbit, Pixelation Shaders, & Particle Physics\n✓ Full Polish and Zero Errors", "OK");
+        var activeScene = EditorSceneManager.GetActiveScene();
+        EditorSceneManager.MarkSceneDirty(activeScene);
+        if (string.IsNullOrEmpty(activeScene.path))
+        {
+            EditorSceneManager.SaveScene(activeScene, "Assets/Scenes/SampleScene.unity");
+        }
+        else
+        {
+            EditorSceneManager.SaveScene(activeScene);
+        }
+        AssetDatabase.SaveAssets();
     }
 
     [MenuItem("Kompgraf/Fix EventSystem Input Module")]
@@ -767,7 +814,9 @@ public static class SceneSetupWizard
         AssignColor(pipeCyl, new Color(0.22f, 0.24f, 0.26f));
 
         ParticleSystem exhaustPs = exhaustObj.AddComponent<ParticleSystem>();
+        exhaustPs.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         var em = exhaustPs.main;
+        em.playOnAwake = false;
         em.duration = 1.0f;
         em.loop = true;
         em.startLifetime = 0.6f;
@@ -880,8 +929,10 @@ public static class SceneSetupWizard
         {
             ps = obj.AddComponent<ParticleSystem>();
         }
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
         var main = ps.main;
+        main.playOnAwake = false;
         main.duration = 0.5f;
         main.loop = false;
         main.startLifetime = 0.5f;
@@ -916,8 +967,10 @@ public static class SceneSetupWizard
         {
             ps = obj.AddComponent<ParticleSystem>();
         }
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
         var main = ps.main;
+        main.playOnAwake = false;
         main.duration = 0.85f;
         main.loop = false;
         main.startLifetime = 0.85f;
@@ -955,8 +1008,10 @@ public static class SceneSetupWizard
         {
             ps = obj.AddComponent<ParticleSystem>();
         }
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
         var main = ps.main;
+        main.playOnAwake = false;
         main.duration = 0.5f;
         main.loop = false;
         main.startLifetime = 0.55f;
@@ -1053,7 +1108,7 @@ public static class SceneSetupWizard
         titleRt.sizeDelta = new Vector2(580f, 44f);
         TMP_Text titleText = titleObj.AddComponent<TextMeshProUGUI>();
         if (headerFont != null) titleText.font = headerFont;
-        titleText.text = "Pine Tree Life Cycle with Byan";
+        titleText.text = "Plantopia: Pine Tree Life Cycle";
         titleText.fontSize = 13;
         titleText.fontStyle = FontStyles.Normal;
         titleText.enableWordWrapping = false;
@@ -1113,7 +1168,7 @@ public static class SceneSetupWizard
         slRt.sizeDelta = Vector2.zero;
         speakerText = speakerLabelObj.AddComponent<TextMeshProUGUI>();
         if (headerFont != null) speakerText.font = headerFont;
-        speakerText.text = "Byan";
+        speakerText.text = "Tibby";
         speakerText.fontSize = 13;
         speakerText.fontStyle = FontStyles.Normal;
         speakerText.alignment = TextAlignmentOptions.Center;
@@ -1206,6 +1261,8 @@ public static class SceneSetupWizard
         teamText.color = new Color(0.85f, 0.88f, 0.90f);
 
         creditsCloseBtn = CreateUIButton(card.transform, "CloseButton", "Close", new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(160f, 48f), new Color(0.25f, 0.52f, 0.32f), captionFont, 16f);
+
+        creditsPanel.SetActive(false);
     }
 
     private static Button CreateUIButton(Transform parent, string name, string label, Vector2 anchor, Vector2 pos, Vector2 size, Color bgColor, TMP_FontAsset font = null, float fontSize = 18f)
