@@ -30,6 +30,10 @@ public class UIManager : MonoBehaviour
 
     [SerializeField] private Button exitButton;
 
+    [Header("Typography")]
+    [SerializeField] private TMP_FontAsset headerFontAsset;
+    [SerializeField] private TMP_FontAsset captionFontAsset;
+
     [SerializeField] private TeamMember[] teamMembers = new TeamMember[]
     {
         new TeamMember { memberName = "Edgar Jason Husin", studentId = "245150201111047" },
@@ -40,6 +44,8 @@ public class UIManager : MonoBehaviour
 
     private void Awake()
     {
+        ApplyFonts();
+
         if (creditsOpenButton != null)
         {
             creditsOpenButton.onClick.AddListener(OpenCredits);
@@ -58,6 +64,17 @@ public class UIManager : MonoBehaviour
         if (timeCycleButton != null)
         {
             timeCycleButton.onClick.AddListener(OnTimeCycleButtonClicked);
+        }
+    }
+
+    public void ApplyFonts()
+    {
+        if (captionFontAsset != null)
+        {
+            if (growthProgressText != null) growthProgressText.font = captionFontAsset;
+            if (primaryActionButtonText != null) primaryActionButtonText.font = captionFontAsset;
+            if (timeCycleButtonText != null) timeCycleButtonText.font = captionFontAsset;
+            if (teamListText != null) teamListText.font = captionFontAsset;
         }
     }
 

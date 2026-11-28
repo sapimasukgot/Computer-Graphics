@@ -36,7 +36,8 @@ public static class SceneSetupWizard
         SetupUI(out Canvas canvas, out Button primaryBtn, out TMP_Text primaryBtnText, out Button axeBtn, out TMP_Text growthText,
                 out Button timeCycleBtn, out TMP_Text timeCycleBtnText,
                 out GameObject dialoguePanel, out TMP_Text speakerText, out TMP_Text dialogueBodyText, out Button dialogueNextBtn, out TMP_Text dialogueNextBtnText,
-                out GameObject creditsPanel, out Button creditsOpenBtn, out Button creditsCloseBtn, out TMP_Text teamText, out Button exitBtn);
+                out GameObject creditsPanel, out Button creditsOpenBtn, out Button creditsCloseBtn, out TMP_Text teamText, out Button exitBtn,
+                out TMP_FontAsset headerFont, out TMP_FontAsset captionFont);
 
         FixEventSystemInputModule();
 
@@ -46,7 +47,8 @@ public static class SceneSetupWizard
                          creditsPanel, creditsOpenBtn, creditsCloseBtn, teamText, exitBtn,
                          treeRoot.transform, seedlingModel, saplingModel, youngTreeModel, matureTreeModel, felledLogModel, byanController,
                          plantParticle, expParticle, chopParticle,
-                         dirLight, mainCam, starField, truckController);
+                         dirLight, mainCam, starField, truckController,
+                         headerFont, captionFont);
 
         EditorUtility.DisplayDialog("Kompgraf Stage 6", "Stage 6 (Story Integration & Final Polish) Built Successfully!\n\n✓ Consistent English Interface & Educational Dialogue\n✓ Development Team: Edgar, Alif, Dave, Chelsea\n✓ Complete Life Cycle: Plant -> Water -> Chop -> Transport -> Replant\n✓ Day-Night Orbit, Pixelation Shaders, & Particle Physics\n✓ Full Polish and Zero Errors", "OK");
     }
@@ -991,8 +993,12 @@ public static class SceneSetupWizard
     private static void SetupUI(out Canvas canvas, out Button primaryBtn, out TMP_Text primaryBtnText, out Button axeBtn, out TMP_Text growthText,
                                 out Button timeCycleBtn, out TMP_Text timeCycleBtnText,
                                 out GameObject dialoguePanel, out TMP_Text speakerText, out TMP_Text dialogueBodyText, out Button dialogueNextBtn, out TMP_Text dialogueNextBtnText,
-                                out GameObject creditsPanel, out Button creditsOpenBtn, out Button creditsCloseBtn, out TMP_Text teamText, out Button exitBtn)
+                                out GameObject creditsPanel, out Button creditsOpenBtn, out Button creditsCloseBtn, out TMP_Text teamText, out Button exitBtn,
+                                out TMP_FontAsset headerFont, out TMP_FontAsset captionFont)
     {
+        headerFont = GetOrCreateFontAsset("Assets/Fonts/PressStart2P-Regular.ttf", "Assets/Fonts/PressStart2P - SDF.asset", "PressStart2P");
+        captionFont = GetOrCreateFontAsset("Assets/Fonts/GeistPixel-Regular.ttf", "Assets/Fonts/GeistPixel - SDF.asset", "GeistPixel");
+
         GameObject canvasObj = GameObject.Find("Canvas");
         if (canvasObj == null)
         {
@@ -1044,11 +1050,13 @@ public static class SceneSetupWizard
         titleRt.anchorMax = new Vector2(0f, 0.5f);
         titleRt.pivot = new Vector2(0f, 0.5f);
         titleRt.anchoredPosition = new Vector2(28f, 0f);
-        titleRt.sizeDelta = new Vector2(460f, 44f);
+        titleRt.sizeDelta = new Vector2(580f, 44f);
         TMP_Text titleText = titleObj.AddComponent<TextMeshProUGUI>();
+        if (headerFont != null) titleText.font = headerFont;
         titleText.text = "Pine Tree Life Cycle with Byan";
-        titleText.fontSize = 22;
-        titleText.fontStyle = FontStyles.Bold;
+        titleText.fontSize = 13;
+        titleText.fontStyle = FontStyles.Normal;
+        titleText.enableWordWrapping = false;
         titleText.color = new Color(0.98f, 0.98f, 0.98f);
 
         GameObject growthObj = new GameObject("GrowthProgressText", typeof(RectTransform));
@@ -1058,20 +1066,20 @@ public static class SceneSetupWizard
         growthRt.anchorMax = new Vector2(0.5f, 0.5f);
         growthRt.pivot = new Vector2(0.5f, 0.5f);
         growthRt.anchoredPosition = new Vector2(0f, 0f);
-        growthRt.sizeDelta = new Vector2(440f, 44f);
+        growthRt.sizeDelta = new Vector2(460f, 44f);
         growthText = growthObj.AddComponent<TextMeshProUGUI>();
+        if (captionFont != null) growthText.font = captionFont;
         growthText.text = "Stage: Ready to Plant (0/3)";
-        growthText.fontSize = 19;
+        growthText.fontSize = 18;
         growthText.fontStyle = FontStyles.Bold;
         growthText.alignment = TextAlignmentOptions.Center;
         growthText.color = new Color(0.80f, 0.95f, 0.82f);
 
-        timeCycleBtn = CreateUIButton(topBar.transform, "TimeCycleButton", "Afternoon [Auto]", new Vector2(1f, 0.5f), new Vector2(-310f, 0f), new Vector2(145f, 44f), new Color(0.16f, 0.28f, 0.38f));
+        timeCycleBtn = CreateUIButton(topBar.transform, "TimeCycleButton", "Afternoon [Auto]", new Vector2(1f, 0.5f), new Vector2(-310f, 0f), new Vector2(145f, 44f), new Color(0.16f, 0.28f, 0.38f), captionFont, 14f);
         timeCycleBtnText = timeCycleBtn.GetComponentInChildren<TMP_Text>();
-        timeCycleBtnText.fontSize = 15;
 
-        creditsOpenBtn = CreateUIButton(topBar.transform, "CreditsButton", "Credits", new Vector2(1f, 0.5f), new Vector2(-170f, 0f), new Vector2(115f, 44f), new Color(0.18f, 0.32f, 0.36f));
-        exitBtn = CreateUIButton(topBar.transform, "ExitButton", "Exit", new Vector2(1f, 0.5f), new Vector2(-40f, 0f), new Vector2(100f, 44f), new Color(0.35f, 0.22f, 0.26f));
+        creditsOpenBtn = CreateUIButton(topBar.transform, "CreditsButton", "Credits", new Vector2(1f, 0.5f), new Vector2(-170f, 0f), new Vector2(115f, 44f), new Color(0.18f, 0.32f, 0.36f), captionFont, 16f);
+        exitBtn = CreateUIButton(topBar.transform, "ExitButton", "Exit", new Vector2(1f, 0.5f), new Vector2(-40f, 0f), new Vector2(100f, 44f), new Color(0.35f, 0.22f, 0.26f), captionFont, 16f);
 
         dialoguePanel = new GameObject("DialogueBox", typeof(RectTransform));
         dialoguePanel.transform.SetParent(canvasObj.transform, false);
@@ -1104,9 +1112,10 @@ public static class SceneSetupWizard
         slRt.anchorMax = Vector2.one;
         slRt.sizeDelta = Vector2.zero;
         speakerText = speakerLabelObj.AddComponent<TextMeshProUGUI>();
+        if (headerFont != null) speakerText.font = headerFont;
         speakerText.text = "Byan";
-        speakerText.fontSize = 17;
-        speakerText.fontStyle = FontStyles.Bold;
+        speakerText.fontSize = 13;
+        speakerText.fontStyle = FontStyles.Normal;
         speakerText.alignment = TextAlignmentOptions.Center;
         speakerText.color = new Color(0.98f, 0.94f, 0.85f);
 
@@ -1119,13 +1128,13 @@ public static class SceneSetupWizard
         bodyRt.offsetMin = new Vector2(32f, 18f);
         bodyRt.offsetMax = new Vector2(-165f, -56f);
         dialogueBodyText = bodyObj.AddComponent<TextMeshProUGUI>();
+        if (captionFont != null) dialogueBodyText.font = captionFont;
         dialogueBodyText.fontSize = 17;
         dialogueBodyText.lineSpacing = 8f;
         dialogueBodyText.color = new Color(0.95f, 0.97f, 0.98f);
 
-        dialogueNextBtn = CreateUIButton(dialoguePanel.transform, "DialogueNextButton", "Skip >>", new Vector2(1f, 0f), new Vector2(-28f, 18f), new Vector2(125f, 42f), new Color(0.18f, 0.38f, 0.48f));
+        dialogueNextBtn = CreateUIButton(dialoguePanel.transform, "DialogueNextButton", "Skip >>", new Vector2(1f, 0f), new Vector2(-28f, 18f), new Vector2(125f, 42f), new Color(0.18f, 0.38f, 0.48f), captionFont, 14f);
         dialogueNextBtnText = dialogueNextBtn.GetComponentInChildren<TMP_Text>();
-        dialogueNextBtnText.fontSize = 16;
 
         GameObject dock = new GameObject("BottomActionDock", typeof(RectTransform));
         dock.transform.SetParent(canvasObj.transform, false);
@@ -1142,10 +1151,10 @@ public static class SceneSetupWizard
         hlg.childControlWidth = false;
         hlg.childControlHeight = false;
 
-        primaryBtn = CreateUIButton(dock.transform, "PrimaryActionButton", "Plant", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200f, 64f), new Color(0.18f, 0.49f, 0.2f));
+        primaryBtn = CreateUIButton(dock.transform, "PrimaryActionButton", "Plant", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200f, 64f), new Color(0.18f, 0.49f, 0.2f), captionFont, 18f);
         primaryBtnText = primaryBtn.GetComponentInChildren<TMP_Text>();
 
-        axeBtn = CreateUIButton(dock.transform, "AxeActionButton", "Chop", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200f, 64f), new Color(0.78f, 0.16f, 0.16f));
+        axeBtn = CreateUIButton(dock.transform, "AxeActionButton", "Chop", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200f, 64f), new Color(0.78f, 0.16f, 0.16f), captionFont, 18f);
         axeBtn.interactable = false;
 
         creditsPanel = new GameObject("CreditsPanel", typeof(RectTransform));
@@ -1174,11 +1183,12 @@ public static class SceneSetupWizard
         mtRt.anchorMin = new Vector2(0.5f, 1f);
         mtRt.anchorMax = new Vector2(0.5f, 1f);
         mtRt.anchoredPosition = new Vector2(0f, -40f);
-        mtRt.sizeDelta = new Vector2(500f, 40f);
+        mtRt.sizeDelta = new Vector2(580f, 40f);
         TMP_Text mtText = modalTitle.AddComponent<TextMeshProUGUI>();
+        if (headerFont != null) mtText.font = headerFont;
         mtText.text = "DEVELOPMENT TEAM (COMPUTER GRAPHICS)";
-        mtText.fontSize = 24;
-        mtText.fontStyle = FontStyles.Bold;
+        mtText.fontSize = 13;
+        mtText.fontStyle = FontStyles.Normal;
         mtText.alignment = TextAlignmentOptions.Center;
         mtText.color = Color.white;
 
@@ -1190,14 +1200,15 @@ public static class SceneSetupWizard
         listRt.anchoredPosition = new Vector2(0f, 10f);
         listRt.sizeDelta = new Vector2(520f, 250f);
         teamText = listObj.AddComponent<TextMeshProUGUI>();
-        teamText.fontSize = 18;
-        teamText.lineSpacing = 16f;
+        if (captionFont != null) teamText.font = captionFont;
+        teamText.fontSize = 16;
+        teamText.lineSpacing = 14f;
         teamText.color = new Color(0.85f, 0.88f, 0.90f);
 
-        creditsCloseBtn = CreateUIButton(card.transform, "CloseButton", "Close", new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(160f, 48f), new Color(0.25f, 0.52f, 0.32f));
+        creditsCloseBtn = CreateUIButton(card.transform, "CloseButton", "Close", new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(160f, 48f), new Color(0.25f, 0.52f, 0.32f), captionFont, 16f);
     }
 
-    private static Button CreateUIButton(Transform parent, string name, string label, Vector2 anchor, Vector2 pos, Vector2 size, Color bgColor)
+    private static Button CreateUIButton(Transform parent, string name, string label, Vector2 anchor, Vector2 pos, Vector2 size, Color bgColor, TMP_FontAsset font = null, float fontSize = 18f)
     {
         GameObject btnObj = new GameObject(name, typeof(RectTransform));
         btnObj.transform.SetParent(parent, false);
@@ -1227,8 +1238,9 @@ public static class SceneSetupWizard
         textRt.sizeDelta = Vector2.zero;
 
         TMP_Text tmp = textObj.AddComponent<TextMeshProUGUI>();
+        if (font != null) tmp.font = font;
         tmp.text = label;
-        tmp.fontSize = 20;
+        tmp.fontSize = fontSize;
         tmp.fontStyle = FontStyles.Bold;
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.color = Color.white;
@@ -1243,7 +1255,8 @@ public static class SceneSetupWizard
                                          Transform treeRoot, GameObject seedlingModel, GameObject saplingModel, GameObject youngTreeModel, GameObject matureTreeModel, GameObject felledLogModel,
                                          ByanCharacterController byanController,
                                          ParticleSystem plantPs, ParticleSystem expPs, ParticleSystem chopPs,
-                                         Light dirLight, Camera mainCam, GameObject starField, TruckController truckController)
+                                         Light dirLight, Camera mainCam, GameObject starField, TruckController truckController,
+                                         TMP_FontAsset headerFont, TMP_FontAsset captionFont)
     {
         GameObject gmObj = GameObject.Find("GameManager");
         if (gmObj == null)
@@ -1269,6 +1282,8 @@ public static class SceneSetupWizard
         diagSo.FindProperty("bodyText").objectReferenceValue = dialogueBodyText;
         diagSo.FindProperty("nextButton").objectReferenceValue = dialogueNextBtn;
         diagSo.FindProperty("nextButtonText").objectReferenceValue = dialogueNextBtnText;
+        if (diagSo.FindProperty("speakerFontAsset") != null) diagSo.FindProperty("speakerFontAsset").objectReferenceValue = headerFont;
+        if (diagSo.FindProperty("bodyFontAsset") != null) diagSo.FindProperty("bodyFontAsset").objectReferenceValue = captionFont;
         diagSo.ApplyModifiedProperties();
 
         DayNightCycleManager dayNightMgr = gmObj.GetComponent<DayNightCycleManager>();
@@ -1302,6 +1317,8 @@ public static class SceneSetupWizard
         uiSo.FindProperty("creditsCloseButton").objectReferenceValue = creditsCloseBtn;
         uiSo.FindProperty("teamListText").objectReferenceValue = teamText;
         uiSo.FindProperty("exitButton").objectReferenceValue = exitBtn;
+        if (uiSo.FindProperty("headerFontAsset") != null) uiSo.FindProperty("headerFontAsset").objectReferenceValue = headerFont;
+        if (uiSo.FindProperty("captionFontAsset") != null) uiSo.FindProperty("captionFontAsset").objectReferenceValue = captionFont;
 
         SerializedProperty tmProp = uiSo.FindProperty("teamMembers");
         if (tmProp != null)
@@ -1335,6 +1352,127 @@ public static class SceneSetupWizard
         simSo.FindProperty("waterParticle").objectReferenceValue = expPs;
         simSo.FindProperty("chopParticle").objectReferenceValue = chopPs;
         simSo.ApplyModifiedProperties();
+    }
+
+    public static TMP_FontAsset GetOrCreateFontAsset(string ttfPath, string assetPath, string fontName)
+    {
+        TMP_FontAsset fontAsset = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(assetPath);
+        if (fontAsset != null)
+        {
+            return fontAsset;
+        }
+
+        Font ttf = AssetDatabase.LoadAssetAtPath<Font>(ttfPath);
+        if (ttf == null)
+        {
+            AssetDatabase.ImportAsset(ttfPath, ImportAssetOptions.ForceUpdate);
+            ttf = AssetDatabase.LoadAssetAtPath<Font>(ttfPath);
+        }
+
+        if (ttf != null)
+        {
+            try
+            {
+                fontAsset = TMP_FontAsset.CreateFontAsset(ttf);
+                if (fontAsset != null)
+                {
+                    fontAsset.name = fontName;
+                    AssetDatabase.CreateAsset(fontAsset, assetPath);
+                    if (fontAsset.material != null)
+                    {
+                        fontAsset.material.name = fontName + " Material";
+                        AssetDatabase.AddObjectToAsset(fontAsset.material, fontAsset);
+                    }
+                    if (fontAsset.atlasTexture != null)
+                    {
+                        fontAsset.atlasTexture.name = fontName + " Atlas";
+                        AssetDatabase.AddObjectToAsset(fontAsset.atlasTexture, fontAsset);
+                    }
+                    AssetDatabase.SaveAssets();
+                    AssetDatabase.Refresh();
+                    return fontAsset;
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[SceneSetupWizard] Could not create TMP_FontAsset for {ttfPath}: {ex.Message}");
+            }
+        }
+
+        return null;
+    }
+
+    [MenuItem("Kompgraf/Apply Custom Fonts (Press Start 2P & Geist Pixel)")]
+    public static void ApplyFontsToExistingScene()
+    {
+        TMP_FontAsset headerFont = GetOrCreateFontAsset("Assets/Fonts/PressStart2P-Regular.ttf", "Assets/Fonts/PressStart2P - SDF.asset", "PressStart2P");
+        TMP_FontAsset captionFont = GetOrCreateFontAsset("Assets/Fonts/GeistPixel-Regular.ttf", "Assets/Fonts/GeistPixel - SDF.asset", "GeistPixel");
+
+        if (headerFont == null && captionFont == null)
+        {
+            EditorUtility.DisplayDialog("Font Setup", "Failed to load/create font assets from Assets/Fonts.", "OK");
+            return;
+        }
+
+        TextMeshProUGUI[] allTexts = UnityEngine.Object.FindObjectsByType<TextMeshProUGUI>(FindObjectsSortMode.None);
+        int headerCount = 0;
+        int captionCount = 0;
+
+        foreach (var t in allTexts)
+        {
+            string n = t.gameObject.name.ToLower();
+            string parentName = t.transform.parent != null ? t.transform.parent.gameObject.name.ToLower() : "";
+
+            bool isHeader = n.Contains("title") || n.Contains("speaker") || n.Contains("modaltitle") || parentName.Contains("badge");
+
+            if (isHeader && headerFont != null)
+            {
+                t.font = headerFont;
+                if (t.fontSize > 16) t.fontSize = 13;
+                headerCount++;
+            }
+            else if (captionFont != null)
+            {
+                t.font = captionFont;
+                captionCount++;
+            }
+            EditorUtility.SetDirty(t);
+        }
+
+        UIManager uiMgr = UnityEngine.Object.FindAnyObjectByType<UIManager>();
+        if (uiMgr != null)
+        {
+            SerializedObject so = new SerializedObject(uiMgr);
+            if (so.FindProperty("headerFontAsset") != null) so.FindProperty("headerFontAsset").objectReferenceValue = headerFont;
+            if (so.FindProperty("captionFontAsset") != null) so.FindProperty("captionFontAsset").objectReferenceValue = captionFont;
+            so.ApplyModifiedProperties();
+            uiMgr.ApplyFonts();
+            EditorUtility.SetDirty(uiMgr);
+        }
+
+        DialogueManager diagMgr = UnityEngine.Object.FindAnyObjectByType<DialogueManager>();
+        if (diagMgr != null)
+        {
+            SerializedObject so = new SerializedObject(diagMgr);
+            if (so.FindProperty("speakerFontAsset") != null) so.FindProperty("speakerFontAsset").objectReferenceValue = headerFont;
+            if (so.FindProperty("bodyFontAsset") != null) so.FindProperty("bodyFontAsset").objectReferenceValue = captionFont;
+            so.ApplyModifiedProperties();
+            diagMgr.ApplyFonts();
+            EditorUtility.SetDirty(diagMgr);
+        }
+
+        UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+        EditorUtility.DisplayDialog("Custom Fonts Applied", $"Fonts updated successfully in active scene!\n\n• Headers (Press Start 2P): {headerCount} elements\n• Captions / Regular (Geist Pixel): {captionCount} elements", "OK");
+    }
+
+    [InitializeOnLoadMethod]
+    private static void PreloadFontsOnEditorLoad()
+    {
+        EditorApplication.delayCall += () =>
+        {
+            GetOrCreateFontAsset("Assets/Fonts/PressStart2P-Regular.ttf", "Assets/Fonts/PressStart2P - SDF.asset", "PressStart2P");
+            GetOrCreateFontAsset("Assets/Fonts/GeistPixel-Regular.ttf", "Assets/Fonts/GeistPixel - SDF.asset", "GeistPixel");
+        };
     }
 
     private static void AssignTextureAndColor(GameObject obj, Texture2D tex, Color tint, Vector2 tiling)

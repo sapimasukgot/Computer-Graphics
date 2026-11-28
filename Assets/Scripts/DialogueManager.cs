@@ -13,6 +13,10 @@ public class DialogueManager : MonoBehaviour
     [SerializeField] private TMP_Text nextButtonText;
     [SerializeField] private float typingSpeed = 0.024f;
 
+    [Header("Typography")]
+    [SerializeField] private TMP_FontAsset speakerFontAsset;
+    [SerializeField] private TMP_FontAsset bodyFontAsset;
+
     private Coroutine typingCoroutine;
     private bool isTyping = false;
     private string fullCurrentText = "";
@@ -22,9 +26,25 @@ public class DialogueManager : MonoBehaviour
 
     private void Awake()
     {
+        ApplyFonts();
+
         if (nextButton != null)
         {
             nextButton.onClick.AddListener(OnNextButtonClicked);
+        }
+    }
+
+    public void ApplyFonts()
+    {
+        if (speakerFontAsset != null && speakerText != null)
+        {
+            speakerText.font = speakerFontAsset;
+        }
+
+        if (bodyFontAsset != null)
+        {
+            if (bodyText != null) bodyText.font = bodyFontAsset;
+            if (nextButtonText != null) nextButtonText.font = bodyFontAsset;
         }
     }
 

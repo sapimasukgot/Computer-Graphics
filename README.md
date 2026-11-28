@@ -26,7 +26,7 @@ Proyek simulasi edukasi 3D interaktif untuk mata kuliah Komputer Grafika yang di
 * Unity 6 (`6000.6.9f1`)
 * Universal Render Pipeline (URP)
 * Bahasa pemrograman C#
-* TextMeshPro (TMP)
+* TextMeshPro (TMP) dengan Tipografi Retro (Header: *Press Start 2P*, Caption & Body Text: *Geist Pixel*)
 
 ## Cara Menjalankan Proyek
 
