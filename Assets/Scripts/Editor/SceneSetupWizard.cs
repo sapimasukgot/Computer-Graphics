@@ -1111,7 +1111,7 @@ public static class SceneSetupWizard
         titleText.text = "Plantopia: Pine Tree Life Cycle";
         titleText.fontSize = 13;
         titleText.fontStyle = FontStyles.Normal;
-        titleText.enableWordWrapping = false;
+        titleText.textWrappingMode = TextWrappingModes.NoWrap;
         titleText.color = new Color(0.98f, 0.98f, 0.98f);
 
         GameObject growthObj = new GameObject("GrowthProgressText", typeof(RectTransform));
