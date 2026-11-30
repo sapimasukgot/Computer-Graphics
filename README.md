@@ -1,6 +1,6 @@
 # PLANTOPIA - APLIKASI SIMULASI PERTUMBUHAN POHON
 
-Proyek simulasi edukasi 3D interaktif untuk mata kuliah Komputer Grafika yang dibuat menggunakan Unity 6 dan Universal Render Pipeline (URP) dengan gaya visual 3D pixelated retro. Di dalam aplikasi ini, pengguna menemani karakter bernama Tibby untuk mengenal siklus hidup pohon cemara dari awal hingga akhir, mulai dari menanam benih, merawat pohon hingga tumbuh dewasa, menebang, mengangkut hasil kayu dengan truk dinas kehutanan, sampai menanam kembali lahan untuk reboisasi.
+Proyek simulasi edukasi 3D interaktif untuk mata kuliah Komputer Grafika yang dibuat menggunakan Unity 6 dan Universal Render Pipeline (URP) dengan gaya visual 3D pixelated retro. Di dalam aplikasi ini, pengguna menemani karakter bernama Byan untuk mengenal siklus hidup pohon cemara dari awal hingga akhir, mulai dari menanam benih, merawat pohon hingga tumbuh dewasa, menebang, mengangkut hasil kayu dengan truk dinas kehutanan, sampai menanam kembali lahan untuk reboisasi.
 
 ## Anggota Tim
 
@@ -15,7 +15,7 @@ Proyek simulasi edukasi 3D interaktif untuk mata kuliah Komputer Grafika yang di
 
 * **Tampilan 3D Pixelated Retro:** Resolusi render diturunkan melalui pengaturan URP RenderScale (`0.55x`) serta dipadukan dengan tekstur prosedural tanpa blur (*point filtering*) agar tampilan terlihat seperti game 3D klasik.
 * **Lingkungan dan Pohon Prosedural:** Pemandangan terdiri dari pegunungan bersalju, perbukitan, awan, padang rumput dengan bunga kecil, serta model pohon cemara 5 tingkat yang bentuk dan ukurannya berubah di tiap fase pertumbuhan.
-* **Karakter Tibby dan Efek Fisika:** Karakter 3D Tibby dilengkapi animasi menanam, menyiram, menebang dengan kapak, dan selebrasi, disertai efek partikel serta animasi pohon tumbang yang jatuh memantul di tanah menjadi gelondongan kayu.
+* **Karakter Byan dan Efek Fisika:** Karakter 3D Byan dilengkapi animasi menanam, menyiram, menebang dengan kapak, dan selebrasi, disertai efek partikel serta animasi pohon tumbang yang jatuh memantul di tanah menjadi gelondongan kayu.
 * **Siklus Siang dan Malam Dinamis:** Cahaya matahari berputar secara otomatis dengan transisi warna langit pada fase Morning, Afternoon, Sunset, dan Night, bintang berkelip di malam hari, serta tombol kontrol untuk beralih antara mode otomatis dan manual.
 * **Dialog Edukasi Interaktif:** Kotak dialog berbahasa Inggris yang sederhana dan mudah dipahami dengan efek teks mengetik huruf per huruf (*typewriter*), dilengkapi tombol `Skip >>` dan `Close [X]`.
 * **Truk Dinas Kehutanan dan Reboisasi:** Animasi truk 3D masuk ke layar, berhenti di dekat kayu, memuat gelondongan kayu ke bak belakang dengan asap knalpot, lalu melaju pergi sebelum membuka aksi tanam ulang.
@@ -55,7 +55,7 @@ Proyek simulasi edukasi 3D interaktif untuk mata kuliah Komputer Grafika yang di
 
 | Nama File | Fungsi Utama |
 | --- | --- |
-| `TibbyCharacterController.cs` | Mengatur animasi karakter saat diam, menanam, menyiram, menebang, dan merayakan panen. |
+| `ByanCharacterController.cs` | Mengatur animasi karakter saat diam, menanam, menyiram, menebang, dan merayakan panen. |
 | `DayNightCycleManager.cs` | Mengatur rotasi matahari, warna langit, bintang malam hari, serta perpindahan mode waktu otomatis dan manual. |
 | `DialogueManager.cs` | Mengelola tampilan kotak dialog, efek ketik huruf per huruf, serta fungsi tombol `Skip >>` dan `Close [X]`. |
 | `PixelationCamera.cs` | Mengatur skala resolusi render URP untuk menghasilkan tampilan visual 3D pixelated. |
@@ -69,7 +69,7 @@ Proyek simulasi edukasi 3D interaktif untuk mata kuliah Komputer Grafika yang di
 ## Tahapan Pengembangan 
 
 * Penataan kamera 3D pixelated, lingkungan pegunungan, dan model pohon cemara bertingkat.
-* Pembuatan karakter 3D Tibby beserta animasi dasar dan fisika pohon tumbang.
+* Pembuatan karakter 3D Byan beserta animasi dasar dan fisika pohon tumbang.
 * Penambahan siklus siang dan malam dinamis, bintang malam, dan indikator waktu pada UI.
 * Pembuatan sistem kotak dialog bergaya retro dan naskah edukasi botani.
 * Penambahan model truk dinas kehutanan 3D dan animasi pengangkutan kayu untuk reboisasi.

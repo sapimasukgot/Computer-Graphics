@@ -196,4 +196,95 @@ public static class PixelTextureGenerator
         tex.Apply();
         return tex;
     }
+
+    private static Sprite cachedButtonSprite;
+
+    public static Sprite CreatePixelButtonSprite()
+    {
+        if (cachedButtonSprite != null)
+        {
+            return cachedButtonSprite;
+        }
+
+        int size = 16;
+        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            name = "Pixel_Button_Border",
+            filterMode = FilterMode.Point,
+            wrapMode = TextureWrapMode.Clamp
+        };
+
+        Color[] pixels = new Color[size * size];
+
+        Color darkOutline = new Color(0.12f, 0.12f, 0.14f, 1f);
+        Color topHighlight = new Color(1f, 1f, 1f, 1f);
+        Color botShadow = new Color(0.62f, 0.62f, 0.66f, 1f);
+        Color centerFill = new Color(0.95f, 0.95f, 0.97f, 1f);
+
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                // 1-pixel outer border
+                if (x == 0 || x == size - 1 || y == 0 || y == size - 1)
+                {
+                    // Transparent notch at corners for classic pixel-art rounded bevel
+                    if ((x == 0 && y == 0) || (x == 0 && y == size - 1) ||
+                        (x == size - 1 && y == 0) || (x == size - 1 && y == size - 1))
+                    {
+                        pixels[y * size + x] = new Color(0f, 0f, 0f, 0f);
+                    }
+                    else
+                    {
+                        pixels[y * size + x] = darkOutline;
+                    }
+                }
+                // Second pixel layer: corner reinforcement & outer bevel
+                else if (x == 1 || x == size - 2 || y == 1 || y == size - 2)
+                {
+                    if ((x == 1 && y == 1) || (x == 1 && y == size - 2) ||
+                        (x == size - 2 && y == 1) || (x == size - 2 && y == size - 2))
+                    {
+                        pixels[y * size + x] = darkOutline;
+                    }
+                    else if (y >= size - 3 || x <= 2)
+                    {
+                        pixels[y * size + x] = topHighlight;
+                    }
+                    else
+                    {
+                        pixels[y * size + x] = botShadow;
+                    }
+                }
+                // Bevel layer (3rd pixel depth)
+                else if (y >= size - 3 || x <= 2)
+                {
+                    pixels[y * size + x] = topHighlight;
+                }
+                else if (y <= 2 || x >= size - 3)
+                {
+                    pixels[y * size + x] = botShadow;
+                }
+                else
+                {
+                    pixels[y * size + x] = centerFill;
+                }
+            }
+        }
+
+        tex.SetPixels(pixels);
+        tex.Apply();
+
+        cachedButtonSprite = Sprite.Create(
+            tex,
+            new Rect(0, 0, size, size),
+            new Vector2(0.5f, 0.5f),
+            100f,
+            0,
+            SpriteMeshType.FullRect,
+            new Vector4(4, 4, 4, 4)
+        );
+        cachedButtonSprite.name = "PixelButtonSprite";
+        return cachedButtonSprite;
+    }
 }

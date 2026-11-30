@@ -15,12 +15,13 @@ public class TreeSimulationManager : MonoBehaviour
     }
 
     [SerializeField] private UIManager uiManager;
-    [UnityEngine.Serialization.FormerlySerializedAs("byanCharacter")]
-    [SerializeField] private TibbyCharacterController tibbyCharacter;
+    [UnityEngine.Serialization.FormerlySerializedAs("tibbyCharacter")]
+    [SerializeField] private ByanCharacterController byanCharacter;
     [SerializeField] private DialogueManager dialogueManager;
     [SerializeField] private TruckController truckController;
     [SerializeField] private Button primaryActionButton;
     [SerializeField] private Button axeActionButton;
+    [SerializeField] private bool autoStartIntro = false;
 
     [SerializeField] private Transform treeRoot;
     [SerializeField] private GameObject seedlingModel;
@@ -46,7 +47,7 @@ public class TreeSimulationManager : MonoBehaviour
     private bool isActionInProgress = false;
     private bool isLogTransported = false;
 
-    private const string FactWelcome = "Welcome to Plantopia! I am Tibby, your forestry companion. Here, we experience the pine tree life cycle through caring for nature firsthand. Let's start by planting our first seed!";
+    private const string FactWelcome = "Welcome to Plantopia! I am Byan, your forestry companion. Here, we experience the pine tree life cycle through caring for nature firsthand. Let's start by planting our first seed!";
     private const string FactSeed = "Our pine seed is in the soil! Pine seeds have aerodynamic winged shapes so mountain breezes can carry them to new ground. Now, let's give it water so its roots can wake up!";
     private const string FactSapling = "Look at our little sprout! Its roots are drawing water from the soil while green needles begin photosynthesis. Hands-on care is how every great forest begins!";
     private const string FactYoung = "Our young pine is growing stronger! Its slender waxy needles prevent water loss during hot dry spells and cold mountain frost. One more watering to reach full maturity!";
@@ -74,9 +75,17 @@ public class TreeSimulationManager : MonoBehaviour
     private void Start()
     {
         ResetToEmpty();
+        if (autoStartIntro)
+        {
+            StartGameIntro();
+        }
+    }
+
+    public void StartGameIntro()
+    {
         if (dialogueManager != null)
         {
-            dialogueManager.ShowDialogue("Tibby", FactWelcome);
+            dialogueManager.ShowDialogue("Byan", FactWelcome);
         }
     }
 
@@ -89,17 +98,19 @@ public class TreeSimulationManager : MonoBehaviour
 
         if (currentStage == TreeState.Empty)
         {
-            if (tibbyCharacter != null)
+            if (byanCharacter != null)
             {
                 isActionInProgress = true;
-                tibbyCharacter.PlayPlantAnimation(() =>
+                byanCharacter.PlayPlantAnimation(() =>
                 {
+                    AudioManager.Instance?.PlayPlanting();
                     PlantSeed();
                     isActionInProgress = false;
                 });
             }
             else
             {
+                AudioManager.Instance?.PlayPlanting();
                 PlantSeed();
             }
         }
@@ -111,27 +122,29 @@ public class TreeSimulationManager : MonoBehaviour
             }
             else
             {
-                if (tibbyCharacter != null)
+                if (byanCharacter != null)
                 {
                     isActionInProgress = true;
-                    tibbyCharacter.PlayPlantAnimation(() =>
+                    byanCharacter.PlayPlantAnimation(() =>
                     {
+                        AudioManager.Instance?.PlayPlanting();
                         PlantSeed();
                         isActionInProgress = false;
                     });
                 }
                 else
                 {
+                    AudioManager.Instance?.PlayPlanting();
                     PlantSeed();
                 }
             }
         }
         else if (currentStage != TreeState.MaxGrown)
         {
-            if (tibbyCharacter != null)
+            if (byanCharacter != null)
             {
                 isActionInProgress = true;
-                tibbyCharacter.PlayWaterAnimation(() =>
+                byanCharacter.PlayWaterAnimation(() =>
                 {
                     WaterTree();
                     isActionInProgress = false;
@@ -151,15 +164,18 @@ public class TreeSimulationManager : MonoBehaviour
             return;
         }
 
-        if (currentStage == TreeState.Empty || currentStage == TreeState.Felled)
+        // Axe is ONLY allowed at maximum growth stage
+        if (currentStage != TreeState.MaxGrown)
         {
             return;
         }
 
-        if (tibbyCharacter != null)
+        AudioManager.Instance?.PlayChopping();
+
+        if (byanCharacter != null)
         {
             isActionInProgress = true;
-            tibbyCharacter.PlayChopAnimation(
+            byanCharacter.PlayChopAnimation(
                 () => { ChopTree(); },
                 () => { isActionInProgress = false; }
             );
@@ -194,13 +210,13 @@ public class TreeSimulationManager : MonoBehaviour
         if (uiManager != null)
         {
             uiManager.SetPrimaryButton("Water", true);
-            uiManager.SetAxeButton(true);
+            uiManager.SetAxeButton(false);
             uiManager.UpdateGrowthProgress(currentWaterCount, MaxWaterCount, "Seedling");
         }
 
         if (dialogueManager != null)
         {
-            dialogueManager.ShowDialogue("Tibby", FactSeed);
+            dialogueManager.ShowDialogue("Byan", FactSeed);
         }
     }
 
@@ -256,10 +272,12 @@ public class TreeSimulationManager : MonoBehaviour
             if (currentStage == TreeState.MaxGrown)
             {
                 uiManager.SetPrimaryButton("Max Growth", false);
+                uiManager.SetAxeButton(true);
             }
             else
             {
                 uiManager.SetPrimaryButton("Water", true);
+                uiManager.SetAxeButton(false);
             }
 
             uiManager.UpdateGrowthProgress(currentWaterCount, MaxWaterCount, stageName);
@@ -267,7 +285,7 @@ public class TreeSimulationManager : MonoBehaviour
 
         if (dialogueManager != null)
         {
-            dialogueManager.ShowDialogue("Tibby", factText);
+            dialogueManager.ShowDialogue("Byan", factText);
         }
     }
 
@@ -324,7 +342,7 @@ public class TreeSimulationManager : MonoBehaviour
 
         if (dialogueManager != null)
         {
-            dialogueManager.ShowDialogue("Tibby", FactTruck);
+            dialogueManager.ShowDialogue("Byan", FactTruck);
         }
 
         Transform logObj = null;
@@ -347,12 +365,12 @@ public class TreeSimulationManager : MonoBehaviour
 
             if (dialogueManager != null)
             {
-                dialogueManager.ShowDialogue("Tibby", FactReplant);
+                dialogueManager.ShowDialogue("Byan", FactReplant);
             }
 
-            if (tibbyCharacter != null)
+            if (byanCharacter != null)
             {
-                tibbyCharacter.PlayCelebrateAnimation();
+                byanCharacter.PlayCelebrateAnimation();
             }
         });
     }
@@ -507,7 +525,7 @@ public class TreeSimulationManager : MonoBehaviour
 
         if (dialogueManager != null)
         {
-            dialogueManager.ShowDialogue("Tibby", FactHarvest);
+            dialogueManager.ShowDialogue("Byan", FactHarvest);
         }
 
         if (uiManager != null)

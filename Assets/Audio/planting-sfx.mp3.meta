@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: b2c3d4e5f6a70819293a4b5c6d7e8f08
+AudioImporter:
+  defaultBitsPerSample: 16
+  defaultOutputSampleRate: 44100
+  Format: 0
+  forceToMono: 0
+  loadType: 0
+  quality: 0.8
+  compressionFormat: 1
+  conversionMode: 0
+  normalize: 1
+  preloadAudioData: 1
+  ambisonic: 0
+  3D: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

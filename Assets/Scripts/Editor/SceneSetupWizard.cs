@@ -25,7 +25,7 @@ public static class SceneSetupWizard
                 cp.SetActive(false);
             }
 
-            if ((GameObject.Find("TibbyCharacter") == null && GameObject.Find("ByanCharacter") == null) || GameObject.Find("GovernmentTruck") == null)
+            if ((GameObject.Find("ByanCharacter") == null && GameObject.Find("TibbyCharacter") == null) || GameObject.Find("GovernmentTruck") == null)
             {
                 BuildScene();
             }
@@ -42,7 +42,7 @@ public static class SceneSetupWizard
                 cp.SetActive(false);
             }
 
-            if ((GameObject.Find("TibbyCharacter") == null && GameObject.Find("ByanCharacter") == null) || GameObject.Find("GovernmentTruck") == null)
+            if ((GameObject.Find("ByanCharacter") == null && GameObject.Find("TibbyCharacter") == null) || GameObject.Find("GovernmentTruck") == null)
             {
                 BuildScene();
             }
@@ -62,7 +62,7 @@ public static class SceneSetupWizard
 
         SetupPineTree(out GameObject treeRoot, out GameObject seedlingModel, out GameObject saplingModel, out GameObject youngTreeModel, out GameObject matureTreeModel, out GameObject felledLogModel);
 
-        SetupTibby(out TibbyCharacterController tibbyController);
+        SetupByan(out ByanCharacterController byanController);
 
         SetupGovernmentTruck(out TruckController truckController);
 
@@ -82,7 +82,7 @@ public static class SceneSetupWizard
                          timeCycleBtn, timeCycleBtnText,
                          dialoguePanel, speakerText, dialogueBodyText, dialogueNextBtn, dialogueNextBtnText,
                          creditsPanel, creditsOpenBtn, creditsCloseBtn, teamText, exitBtn,
-                         treeRoot.transform, seedlingModel, saplingModel, youngTreeModel, matureTreeModel, felledLogModel, tibbyController,
+                         treeRoot.transform, seedlingModel, saplingModel, youngTreeModel, matureTreeModel, felledLogModel, byanController,
                          plantParticle, expParticle, chopParticle,
                          dirLight, mainCam, starField, truckController,
                          headerFont, captionFont);
@@ -523,20 +523,20 @@ public static class SceneSetupWizard
         treeRoot.SetActive(false);
     }
 
-    private static void SetupTibby(out TibbyCharacterController tibbyController)
+    private static void SetupByan(out ByanCharacterController byanController)
     {
-        GameObject existingTibby = GameObject.Find("TibbyCharacter") ?? GameObject.Find("ByanCharacter");
-        if (existingTibby != null)
+        GameObject existingByan = GameObject.Find("ByanCharacter") ?? GameObject.Find("TibbyCharacter");
+        if (existingByan != null)
         {
-            UnityEngine.Object.DestroyImmediate(existingTibby);
+            UnityEngine.Object.DestroyImmediate(existingByan);
         }
 
-        GameObject tibbyObj = new GameObject("TibbyCharacter");
-        tibbyObj.transform.position = new Vector3(-2.0f, 0f, -0.85f);
-        tibbyObj.transform.rotation = Quaternion.Euler(0f, 42f, 0f);
-        tibbyObj.transform.localScale = new Vector3(0.95f, 0.95f, 0.95f);
+        GameObject byanObj = new GameObject("ByanCharacter");
+        byanObj.transform.position = new Vector3(-2.0f, 0f, -0.85f);
+        byanObj.transform.rotation = Quaternion.Euler(0f, 42f, 0f);
+        byanObj.transform.localScale = new Vector3(0.95f, 0.95f, 0.95f);
 
-        tibbyController = tibbyObj.AddComponent<TibbyCharacterController>();
+        byanController = byanObj.AddComponent<ByanCharacterController>();
 
         Color kokoGreen = new Color(0.14f, 0.48f, 0.22f);
         Color skinColor = new Color(0.96f, 0.78f, 0.62f);
@@ -546,7 +546,7 @@ public static class SceneSetupWizard
 
         GameObject torso = GameObject.CreatePrimitive(PrimitiveType.Cube);
         torso.name = "Torso";
-        torso.transform.SetParent(tibbyObj.transform, false);
+        torso.transform.SetParent(byanObj.transform, false);
         torso.transform.localPosition = new Vector3(0f, 0.65f, 0f);
         torso.transform.localScale = new Vector3(0.44f, 0.52f, 0.24f);
         AssignColor(torso, kokoGreen);
@@ -560,7 +560,7 @@ public static class SceneSetupWizard
 
         GameObject head = GameObject.CreatePrimitive(PrimitiveType.Cube);
         head.name = "Head";
-        head.transform.SetParent(tibbyObj.transform, false);
+        head.transform.SetParent(byanObj.transform, false);
         head.transform.localPosition = new Vector3(0f, 1.08f, 0f);
         head.transform.localScale = new Vector3(0.28f, 0.28f, 0.28f);
         AssignColor(head, skinColor);
@@ -587,7 +587,7 @@ public static class SceneSetupWizard
         AssignColor(eyeR, eyeColor);
 
         GameObject leftArmPivot = new GameObject("LeftArmPivot");
-        leftArmPivot.transform.SetParent(tibbyObj.transform, false);
+        leftArmPivot.transform.SetParent(byanObj.transform, false);
         leftArmPivot.transform.localPosition = new Vector3(-0.29f, 0.86f, 0f);
 
         GameObject leftSleeve = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -605,7 +605,7 @@ public static class SceneSetupWizard
         AssignColor(leftHand, skinColor);
 
         GameObject rightArmPivot = new GameObject("RightArmPivot");
-        rightArmPivot.transform.SetParent(tibbyObj.transform, false);
+        rightArmPivot.transform.SetParent(byanObj.transform, false);
         rightArmPivot.transform.localPosition = new Vector3(0.29f, 0.86f, 0f);
 
         GameObject rightSleeve = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -652,19 +652,19 @@ public static class SceneSetupWizard
 
         GameObject leftLeg = GameObject.CreatePrimitive(PrimitiveType.Cube);
         leftLeg.name = "LeftLeg";
-        leftLeg.transform.SetParent(tibbyObj.transform, false);
+        leftLeg.transform.SetParent(byanObj.transform, false);
         leftLeg.transform.localPosition = new Vector3(-0.12f, 0.20f, 0f);
         leftLeg.transform.localScale = new Vector3(0.15f, 0.38f, 0.16f);
         AssignColor(leftLeg, slacksColor);
 
         GameObject rightLeg = GameObject.CreatePrimitive(PrimitiveType.Cube);
         rightLeg.name = "RightLeg";
-        rightLeg.transform.SetParent(tibbyObj.transform, false);
+        rightLeg.transform.SetParent(byanObj.transform, false);
         rightLeg.transform.localPosition = new Vector3(0.12f, 0.20f, 0f);
         rightLeg.transform.localScale = new Vector3(0.15f, 0.38f, 0.16f);
         AssignColor(rightLeg, slacksColor);
 
-        SerializedObject so = new SerializedObject(tibbyController);
+        SerializedObject so = new SerializedObject(byanController);
         so.FindProperty("headTransform").objectReferenceValue = head.transform;
         so.FindProperty("torsoTransform").objectReferenceValue = torso.transform;
         so.FindProperty("leftArmPivot").objectReferenceValue = leftArmPivot.transform;
@@ -1168,7 +1168,7 @@ public static class SceneSetupWizard
         slRt.sizeDelta = Vector2.zero;
         speakerText = speakerLabelObj.AddComponent<TextMeshProUGUI>();
         if (headerFont != null) speakerText.font = headerFont;
-        speakerText.text = "Tibby";
+        speakerText.text = "Byan";
         speakerText.fontSize = 13;
         speakerText.fontStyle = FontStyles.Normal;
         speakerText.alignment = TextAlignmentOptions.Center;
@@ -1263,6 +1263,75 @@ public static class SceneSetupWizard
         creditsCloseBtn = CreateUIButton(card.transform, "CloseButton", "Close", new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(160f, 48f), new Color(0.25f, 0.52f, 0.32f), captionFont, 16f);
 
         creditsPanel.SetActive(false);
+
+        // --- Main Menu / Title Screen Panel ---
+        GameObject mainMenuPanel = new GameObject("MainMenuPanel", typeof(RectTransform));
+        mainMenuPanel.transform.SetParent(canvasObj.transform, false);
+        RectTransform menuRt = mainMenuPanel.GetComponent<RectTransform>();
+        menuRt.anchorMin = Vector2.zero;
+        menuRt.anchorMax = Vector2.one;
+        menuRt.sizeDelta = Vector2.zero;
+
+        CanvasGroup menuCg = mainMenuPanel.AddComponent<CanvasGroup>();
+
+        // Subtle dark pixel backdrop vignette
+        Image menuBg = mainMenuPanel.AddComponent<Image>();
+        menuBg.color = new Color(0.04f, 0.08f, 0.12f, 0.45f);
+
+        // Logo Image
+        GameObject logoObj = new GameObject("PlantopiaLogo", typeof(RectTransform));
+        logoObj.transform.SetParent(mainMenuPanel.transform, false);
+        RectTransform logoRt = logoObj.GetComponent<RectTransform>();
+        logoRt.anchorMin = new Vector2(0.5f, 0.5f);
+        logoRt.anchorMax = new Vector2(0.5f, 0.5f);
+        logoRt.pivot = new Vector2(0.5f, 0.5f);
+        logoRt.anchoredPosition = new Vector2(0f, 110f);
+        logoRt.sizeDelta = new Vector2(640f, 290f);
+
+        Image logoImg = logoObj.AddComponent<Image>();
+        Sprite logoSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/logo.png");
+        if (logoSprite != null)
+        {
+            logoImg.sprite = logoSprite;
+            logoImg.preserveAspect = true;
+        }
+
+        // Subtitle Text
+        GameObject subObj = new GameObject("SubtitleText", typeof(RectTransform));
+        subObj.transform.SetParent(mainMenuPanel.transform, false);
+        RectTransform subRt = subObj.GetComponent<RectTransform>();
+        subRt.anchorMin = new Vector2(0.5f, 0.5f);
+        subRt.anchorMax = new Vector2(0.5f, 0.5f);
+        subRt.pivot = new Vector2(0.5f, 0.5f);
+        subRt.anchoredPosition = new Vector2(0f, -40f);
+        subRt.sizeDelta = new Vector2(600f, 40f);
+        TMP_Text subText = subObj.AddComponent<TextMeshProUGUI>();
+        if (captionFont != null) subText.font = captionFont;
+        subText.text = "Pine Tree Life Cycle & Timber Harvesting Simulation";
+        subText.fontSize = 16f;
+        subText.alignment = TextAlignmentOptions.Center;
+        subText.color = new Color(0.85f, 0.95f, 0.88f, 0.95f);
+
+        // Big Retro Pixel PLAY Button
+        Button playBtn = CreateUIButton(mainMenuPanel.transform, "PlayButton", "PLAY", new Vector2(0.5f, 0.5f), new Vector2(0f, -125f), new Vector2(260f, 68f), new Color(0.18f, 0.58f, 0.28f), headerFont, 22f);
+
+        // Wire MainMenuManager
+        MainMenuManager menuMgr = canvasObj.GetComponent<MainMenuManager>();
+        if (menuMgr == null)
+        {
+            menuMgr = canvasObj.AddComponent<MainMenuManager>();
+        }
+
+        SerializedObject menuSo = new SerializedObject(menuMgr);
+        menuSo.FindProperty("mainMenuPanel").objectReferenceValue = mainMenuPanel;
+        menuSo.FindProperty("menuCanvasGroup").objectReferenceValue = menuCg;
+        menuSo.FindProperty("playButton").objectReferenceValue = playBtn;
+        menuSo.FindProperty("logoImage").objectReferenceValue = logoImg;
+        menuSo.FindProperty("topBarPanel").objectReferenceValue = topBar;
+        menuSo.FindProperty("bottomDockPanel").objectReferenceValue = dock;
+        menuSo.FindProperty("dialoguePanel").objectReferenceValue = dialoguePanel;
+        menuSo.FindProperty("targetCamera").objectReferenceValue = Camera.main;
+        menuSo.ApplyModifiedProperties();
     }
 
     private static Button CreateUIButton(Transform parent, string name, string label, Vector2 anchor, Vector2 pos, Vector2 size, Color bgColor, TMP_FontAsset font = null, float fontSize = 18f)
@@ -1278,6 +1347,8 @@ public static class SceneSetupWizard
         rt.sizeDelta = size;
 
         Image img = btnObj.AddComponent<Image>();
+        img.sprite = PixelTextureGenerator.CreatePixelButtonSprite();
+        img.type = Image.Type.Sliced;
         img.color = bgColor;
 
         Button btn = btnObj.AddComponent<Button>();
@@ -1310,7 +1381,7 @@ public static class SceneSetupWizard
                                          GameObject dialoguePanel, TMP_Text speakerText, TMP_Text dialogueBodyText, Button dialogueNextBtn, TMP_Text dialogueNextBtnText,
                                          GameObject creditsPanel, Button creditsOpenBtn, Button creditsCloseBtn, TMP_Text teamText, Button exitBtn,
                                          Transform treeRoot, GameObject seedlingModel, GameObject saplingModel, GameObject youngTreeModel, GameObject matureTreeModel, GameObject felledLogModel,
-                                         TibbyCharacterController tibbyController,
+                                         ByanCharacterController byanController,
                                          ParticleSystem plantPs, ParticleSystem expPs, ParticleSystem chopPs,
                                          Light dirLight, Camera mainCam, GameObject starField, TruckController truckController,
                                          TMP_FontAsset headerFont, TMP_FontAsset captionFont)
@@ -1394,13 +1465,13 @@ public static class SceneSetupWizard
 
         SerializedObject simSo = new SerializedObject(simMgr);
         simSo.FindProperty("uiManager").objectReferenceValue = uiMgr;
-        if (simSo.FindProperty("tibbyCharacter") != null)
+        if (simSo.FindProperty("byanCharacter") != null)
         {
-            simSo.FindProperty("tibbyCharacter").objectReferenceValue = tibbyController;
+            simSo.FindProperty("byanCharacter").objectReferenceValue = byanController;
         }
-        else if (simSo.FindProperty("byanCharacter") != null)
+        else if (simSo.FindProperty("tibbyCharacter") != null)
         {
-            simSo.FindProperty("byanCharacter").objectReferenceValue = tibbyController;
+            simSo.FindProperty("tibbyCharacter").objectReferenceValue = byanController;
         }
         simSo.FindProperty("dialogueManager").objectReferenceValue = diagMgr;
         simSo.FindProperty("truckController").objectReferenceValue = truckController;
@@ -1416,6 +1487,34 @@ public static class SceneSetupWizard
         simSo.FindProperty("waterParticle").objectReferenceValue = expPs;
         simSo.FindProperty("chopParticle").objectReferenceValue = chopPs;
         simSo.ApplyModifiedProperties();
+
+        // Setup AudioManager
+        AudioManager audioMgr = gmObj.GetComponent<AudioManager>();
+        if (audioMgr == null)
+        {
+            audioMgr = gmObj.AddComponent<AudioManager>();
+        }
+
+        AudioClip bgmClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/backgroundsong-sfx.mp3");
+        AudioClip clickClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/buttonclick-sfx.mp3");
+        AudioClip plantClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/planting-sfx.mp3");
+        AudioClip chopClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/chopping-sfx.mp3");
+
+        SerializedObject audioSo = new SerializedObject(audioMgr);
+        if (bgmClip != null) audioSo.FindProperty("bgmClip").objectReferenceValue = bgmClip;
+        if (clickClip != null) audioSo.FindProperty("buttonClickClip").objectReferenceValue = clickClip;
+        if (plantClip != null) audioSo.FindProperty("plantingClip").objectReferenceValue = plantClip;
+        if (chopClip != null) audioSo.FindProperty("choppingClip").objectReferenceValue = chopClip;
+        audioSo.ApplyModifiedProperties();
+
+        // Connect MainMenuManager reference to TreeSimulationManager
+        MainMenuManager menuMgr = GameObject.FindObjectOfType<MainMenuManager>();
+        if (menuMgr != null)
+        {
+            SerializedObject menuSo = new SerializedObject(menuMgr);
+            menuSo.FindProperty("treeSimulationManager").objectReferenceValue = simMgr;
+            menuSo.ApplyModifiedProperties();
+        }
     }
 
     public static TMP_FontAsset GetOrCreateFontAsset(string ttfPath, string assetPath, string fontName)

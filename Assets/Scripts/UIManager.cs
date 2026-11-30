@@ -80,6 +80,7 @@ public class UIManager : MonoBehaviour
 
     private void Start()
     {
+        SetupPixelButtonsAndSounds();
         PopulateCreditsText();
 
         if (creditsPanel != null)
@@ -91,6 +92,35 @@ public class UIManager : MonoBehaviour
         {
             dayNightManager.OnTimeChanged += UpdateTimeCycleButtonText;
             UpdateTimeCycleButtonText(dayNightManager.GetTimePeriodName());
+        }
+    }
+
+    private void SetupPixelButtonsAndSounds()
+    {
+        Sprite pixelSprite = PixelTextureGenerator.CreatePixelButtonSprite();
+        Canvas canvas = GetComponentInParent<Canvas>();
+        Button[] allButtons = (canvas != null)
+            ? canvas.GetComponentsInChildren<Button>(true)
+            : GetComponentsInChildren<Button>(true);
+
+        foreach (Button btn in allButtons)
+        {
+            if (btn == null) continue;
+
+            Image img = btn.GetComponent<Image>();
+            if (img != null)
+            {
+                img.sprite = pixelSprite;
+                img.type = Image.Type.Sliced;
+            }
+
+            btn.onClick.AddListener(() =>
+            {
+                if (AudioManager.Instance != null)
+                {
+                    AudioManager.Instance.PlayButtonClick();
+                }
+            });
         }
     }
 
