@@ -15,7 +15,8 @@ public class TreeSimulationManager : MonoBehaviour
     }
 
     [SerializeField] private UIManager uiManager;
-    [SerializeField] private ByanCharacterController byanCharacter;
+    [UnityEngine.Serialization.FormerlySerializedAs("byanCharacter")]
+    [SerializeField] private TibbyCharacterController tibbyCharacter;
     [SerializeField] private DialogueManager dialogueManager;
     [SerializeField] private TruckController truckController;
     [SerializeField] private Button primaryActionButton;
@@ -88,10 +89,10 @@ public class TreeSimulationManager : MonoBehaviour
 
         if (currentStage == TreeState.Empty)
         {
-            if (byanCharacter != null)
+            if (tibbyCharacter != null)
             {
                 isActionInProgress = true;
-                byanCharacter.PlayPlantAnimation(() =>
+                tibbyCharacter.PlayPlantAnimation(() =>
                 {
                     PlantSeed();
                     isActionInProgress = false;
@@ -110,10 +111,10 @@ public class TreeSimulationManager : MonoBehaviour
             }
             else
             {
-                if (byanCharacter != null)
+                if (tibbyCharacter != null)
                 {
                     isActionInProgress = true;
-                    byanCharacter.PlayPlantAnimation(() =>
+                    tibbyCharacter.PlayPlantAnimation(() =>
                     {
                         PlantSeed();
                         isActionInProgress = false;
@@ -127,10 +128,10 @@ public class TreeSimulationManager : MonoBehaviour
         }
         else if (currentStage != TreeState.MaxGrown)
         {
-            if (byanCharacter != null)
+            if (tibbyCharacter != null)
             {
                 isActionInProgress = true;
-                byanCharacter.PlayWaterAnimation(() =>
+                tibbyCharacter.PlayWaterAnimation(() =>
                 {
                     WaterTree();
                     isActionInProgress = false;
@@ -155,10 +156,10 @@ public class TreeSimulationManager : MonoBehaviour
             return;
         }
 
-        if (byanCharacter != null)
+        if (tibbyCharacter != null)
         {
             isActionInProgress = true;
-            byanCharacter.PlayChopAnimation(
+            tibbyCharacter.PlayChopAnimation(
                 () => { ChopTree(); },
                 () => { isActionInProgress = false; }
             );
@@ -349,9 +350,9 @@ public class TreeSimulationManager : MonoBehaviour
                 dialogueManager.ShowDialogue("Tibby", FactReplant);
             }
 
-            if (byanCharacter != null)
+            if (tibbyCharacter != null)
             {
-                byanCharacter.PlayCelebrateAnimation();
+                tibbyCharacter.PlayCelebrateAnimation();
             }
         });
     }

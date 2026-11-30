@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-public class ByanCharacterController : MonoBehaviour
+public class TibbyCharacterController : MonoBehaviour
 {
     public enum CharacterState
     {

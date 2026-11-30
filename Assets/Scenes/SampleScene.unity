@@ -55047,7 +55047,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TreeSimulationManager
   uiManager: {fileID: 368957967}
-  byanCharacter: {fileID: 1063384002}
+  tibbyCharacter: {fileID: 1063384002}
   dialogueManager: {fileID: 368957971}
   truckController: {fileID: 745200865}
   primaryActionButton: {fileID: 723312332}
@@ -147203,7 +147203,7 @@ GameObject:
   - component: {fileID: 1063384003}
   - component: {fileID: 1063384002}
   m_Layer: 0
-  m_Name: ByanCharacter
+  m_Name: TibbyCharacter
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -147220,7 +147220,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a883845313bfd7143a828bd0739787a8, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ByanCharacterController
+  m_EditorClassIdentifier: Assembly-CSharp::TibbyCharacterController
   headTransform: {fileID: 1642224964}
   torsoTransform: {fileID: 1404269837}
   leftArmPivot: {fileID: 109408163}

@@ -25,7 +25,7 @@ public static class SceneSetupWizard
                 cp.SetActive(false);
             }
 
-            if (GameObject.Find("ByanCharacter") == null || GameObject.Find("GovernmentTruck") == null)
+            if ((GameObject.Find("TibbyCharacter") == null && GameObject.Find("ByanCharacter") == null) || GameObject.Find("GovernmentTruck") == null)
             {
                 BuildScene();
             }
@@ -42,7 +42,7 @@ public static class SceneSetupWizard
                 cp.SetActive(false);
             }
 
-            if (GameObject.Find("ByanCharacter") == null || GameObject.Find("GovernmentTruck") == null)
+            if ((GameObject.Find("TibbyCharacter") == null && GameObject.Find("ByanCharacter") == null) || GameObject.Find("GovernmentTruck") == null)
             {
                 BuildScene();
             }
@@ -62,7 +62,7 @@ public static class SceneSetupWizard
 
         SetupPineTree(out GameObject treeRoot, out GameObject seedlingModel, out GameObject saplingModel, out GameObject youngTreeModel, out GameObject matureTreeModel, out GameObject felledLogModel);
 
-        SetupByan(out ByanCharacterController byanController);
+        SetupTibby(out TibbyCharacterController tibbyController);
 
         SetupGovernmentTruck(out TruckController truckController);
 
@@ -82,7 +82,7 @@ public static class SceneSetupWizard
                          timeCycleBtn, timeCycleBtnText,
                          dialoguePanel, speakerText, dialogueBodyText, dialogueNextBtn, dialogueNextBtnText,
                          creditsPanel, creditsOpenBtn, creditsCloseBtn, teamText, exitBtn,
-                         treeRoot.transform, seedlingModel, saplingModel, youngTreeModel, matureTreeModel, felledLogModel, byanController,
+                         treeRoot.transform, seedlingModel, saplingModel, youngTreeModel, matureTreeModel, felledLogModel, tibbyController,
                          plantParticle, expParticle, chopParticle,
                          dirLight, mainCam, starField, truckController,
                          headerFont, captionFont);
@@ -523,20 +523,20 @@ public static class SceneSetupWizard
         treeRoot.SetActive(false);
     }
 
-    private static void SetupByan(out ByanCharacterController byanController)
+    private static void SetupTibby(out TibbyCharacterController tibbyController)
     {
-        GameObject existingByan = GameObject.Find("ByanCharacter");
-        if (existingByan != null)
+        GameObject existingTibby = GameObject.Find("TibbyCharacter") ?? GameObject.Find("ByanCharacter");
+        if (existingTibby != null)
         {
-            UnityEngine.Object.DestroyImmediate(existingByan);
+            UnityEngine.Object.DestroyImmediate(existingTibby);
         }
 
-        GameObject byanObj = new GameObject("ByanCharacter");
-        byanObj.transform.position = new Vector3(-2.0f, 0f, -0.85f);
-        byanObj.transform.rotation = Quaternion.Euler(0f, 42f, 0f);
-        byanObj.transform.localScale = new Vector3(0.95f, 0.95f, 0.95f);
+        GameObject tibbyObj = new GameObject("TibbyCharacter");
+        tibbyObj.transform.position = new Vector3(-2.0f, 0f, -0.85f);
+        tibbyObj.transform.rotation = Quaternion.Euler(0f, 42f, 0f);
+        tibbyObj.transform.localScale = new Vector3(0.95f, 0.95f, 0.95f);
 
-        byanController = byanObj.AddComponent<ByanCharacterController>();
+        tibbyController = tibbyObj.AddComponent<TibbyCharacterController>();
 
         Color kokoGreen = new Color(0.14f, 0.48f, 0.22f);
         Color skinColor = new Color(0.96f, 0.78f, 0.62f);
@@ -546,7 +546,7 @@ public static class SceneSetupWizard
 
         GameObject torso = GameObject.CreatePrimitive(PrimitiveType.Cube);
         torso.name = "Torso";
-        torso.transform.SetParent(byanObj.transform, false);
+        torso.transform.SetParent(tibbyObj.transform, false);
         torso.transform.localPosition = new Vector3(0f, 0.65f, 0f);
         torso.transform.localScale = new Vector3(0.44f, 0.52f, 0.24f);
         AssignColor(torso, kokoGreen);
@@ -560,7 +560,7 @@ public static class SceneSetupWizard
 
         GameObject head = GameObject.CreatePrimitive(PrimitiveType.Cube);
         head.name = "Head";
-        head.transform.SetParent(byanObj.transform, false);
+        head.transform.SetParent(tibbyObj.transform, false);
         head.transform.localPosition = new Vector3(0f, 1.08f, 0f);
         head.transform.localScale = new Vector3(0.28f, 0.28f, 0.28f);
         AssignColor(head, skinColor);
@@ -587,7 +587,7 @@ public static class SceneSetupWizard
         AssignColor(eyeR, eyeColor);
 
         GameObject leftArmPivot = new GameObject("LeftArmPivot");
-        leftArmPivot.transform.SetParent(byanObj.transform, false);
+        leftArmPivot.transform.SetParent(tibbyObj.transform, false);
         leftArmPivot.transform.localPosition = new Vector3(-0.29f, 0.86f, 0f);
 
         GameObject leftSleeve = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -605,7 +605,7 @@ public static class SceneSetupWizard
         AssignColor(leftHand, skinColor);
 
         GameObject rightArmPivot = new GameObject("RightArmPivot");
-        rightArmPivot.transform.SetParent(byanObj.transform, false);
+        rightArmPivot.transform.SetParent(tibbyObj.transform, false);
         rightArmPivot.transform.localPosition = new Vector3(0.29f, 0.86f, 0f);
 
         GameObject rightSleeve = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -652,19 +652,19 @@ public static class SceneSetupWizard
 
         GameObject leftLeg = GameObject.CreatePrimitive(PrimitiveType.Cube);
         leftLeg.name = "LeftLeg";
-        leftLeg.transform.SetParent(byanObj.transform, false);
+        leftLeg.transform.SetParent(tibbyObj.transform, false);
         leftLeg.transform.localPosition = new Vector3(-0.12f, 0.20f, 0f);
         leftLeg.transform.localScale = new Vector3(0.15f, 0.38f, 0.16f);
         AssignColor(leftLeg, slacksColor);
 
         GameObject rightLeg = GameObject.CreatePrimitive(PrimitiveType.Cube);
         rightLeg.name = "RightLeg";
-        rightLeg.transform.SetParent(byanObj.transform, false);
+        rightLeg.transform.SetParent(tibbyObj.transform, false);
         rightLeg.transform.localPosition = new Vector3(0.12f, 0.20f, 0f);
         rightLeg.transform.localScale = new Vector3(0.15f, 0.38f, 0.16f);
         AssignColor(rightLeg, slacksColor);
 
-        SerializedObject so = new SerializedObject(byanController);
+        SerializedObject so = new SerializedObject(tibbyController);
         so.FindProperty("headTransform").objectReferenceValue = head.transform;
         so.FindProperty("torsoTransform").objectReferenceValue = torso.transform;
         so.FindProperty("leftArmPivot").objectReferenceValue = leftArmPivot.transform;
@@ -1310,7 +1310,7 @@ public static class SceneSetupWizard
                                          GameObject dialoguePanel, TMP_Text speakerText, TMP_Text dialogueBodyText, Button dialogueNextBtn, TMP_Text dialogueNextBtnText,
                                          GameObject creditsPanel, Button creditsOpenBtn, Button creditsCloseBtn, TMP_Text teamText, Button exitBtn,
                                          Transform treeRoot, GameObject seedlingModel, GameObject saplingModel, GameObject youngTreeModel, GameObject matureTreeModel, GameObject felledLogModel,
-                                         ByanCharacterController byanController,
+                                         TibbyCharacterController tibbyController,
                                          ParticleSystem plantPs, ParticleSystem expPs, ParticleSystem chopPs,
                                          Light dirLight, Camera mainCam, GameObject starField, TruckController truckController,
                                          TMP_FontAsset headerFont, TMP_FontAsset captionFont)
@@ -1394,7 +1394,14 @@ public static class SceneSetupWizard
 
         SerializedObject simSo = new SerializedObject(simMgr);
         simSo.FindProperty("uiManager").objectReferenceValue = uiMgr;
-        simSo.FindProperty("byanCharacter").objectReferenceValue = byanController;
+        if (simSo.FindProperty("tibbyCharacter") != null)
+        {
+            simSo.FindProperty("tibbyCharacter").objectReferenceValue = tibbyController;
+        }
+        else if (simSo.FindProperty("byanCharacter") != null)
+        {
+            simSo.FindProperty("byanCharacter").objectReferenceValue = tibbyController;
+        }
         simSo.FindProperty("dialogueManager").objectReferenceValue = diagMgr;
         simSo.FindProperty("truckController").objectReferenceValue = truckController;
         simSo.FindProperty("primaryActionButton").objectReferenceValue = primaryBtn;

@@ -55,7 +55,7 @@ Proyek simulasi edukasi 3D interaktif untuk mata kuliah Komputer Grafika yang di
 
 | Nama File | Fungsi Utama |
 | --- | --- |
-| `ByanCharacterController.cs` | Mengatur animasi karakter saat diam, menanam, menyiram, menebang, dan merayakan panen. |
+| `TibbyCharacterController.cs` | Mengatur animasi karakter saat diam, menanam, menyiram, menebang, dan merayakan panen. |
 | `DayNightCycleManager.cs` | Mengatur rotasi matahari, warna langit, bintang malam hari, serta perpindahan mode waktu otomatis dan manual. |
 | `DialogueManager.cs` | Mengelola tampilan kotak dialog, efek ketik huruf per huruf, serta fungsi tombol `Skip >>` dan `Close [X]`. |
 | `PixelationCamera.cs` | Mengatur skala resolusi render URP untuk menghasilkan tampilan visual 3D pixelated. |
@@ -66,11 +66,11 @@ Proyek simulasi edukasi 3D interaktif untuk mata kuliah Komputer Grafika yang di
 | `UIManager.cs` | Mengatur tombol aksi, teks progres tahap pertumbuhan, indikator waktu, jendela `Credits`, dan tombol keluar. |
 | `Editor/SceneSetupWizard.cs` | Alat bantu di Unity Editor untuk membangun seluruh scene, pencahayaan, objek 3D, dan UI secara otomatis. |
 
-## Tahapan Pengembangan (Branch Git)
+## Tahapan Pengembangan 
 
-* `feature/stage-1-environment-pine`: Penataan kamera 3D pixelated, lingkungan pegunungan, dan model pohon cemara bertingkat.
-* `feature/stage-2-byan-character`: Pembuatan karakter 3D Tibby beserta animasi dasar dan fisika pohon tumbang.
-* `feature/stage-3-day-night-cycle`: Penambahan siklus siang dan malam dinamis, bintang malam, dan indikator waktu pada UI.
-* `feature/stage-4-dialogue-system`: Pembuatan sistem kotak dialog bergaya retro dan naskah edukasi botani.
-* `feature/stage-5-government-truck`: Penambahan model truk dinas kehutanan 3D dan animasi pengangkutan kayu untuk reboisasi.
-* `feature/stage-6-story-integration`: Penambahan dialog pembuka, pengisian data tim pada jendela Credits, penyesuaian seluruh teks ke bahasa Inggris, dan perbaikan tampilan bilah atas.
+* Penataan kamera 3D pixelated, lingkungan pegunungan, dan model pohon cemara bertingkat.
+* Pembuatan karakter 3D Tibby beserta animasi dasar dan fisika pohon tumbang.
+* Penambahan siklus siang dan malam dinamis, bintang malam, dan indikator waktu pada UI.
+* Pembuatan sistem kotak dialog bergaya retro dan naskah edukasi botani.
+* Penambahan model truk dinas kehutanan 3D dan animasi pengangkutan kayu untuk reboisasi.
+* Penambahan dialog pembuka, pengisian data tim pada jendela Credits, penyesuaian seluruh teks ke bahasa Inggris, dan perbaikan tampilan bilah atas.
