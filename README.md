@@ -1,4 +1,4 @@
-# Pine Tree Life Cycle with Byan
+# PLANTOPIA - APLIKASI SIMULASI PERTUMBUHAN POHON
 
 Proyek simulasi edukasi 3D interaktif untuk mata kuliah Komputer Grafika yang dibuat menggunakan Unity 6 dan Universal Render Pipeline (URP) dengan gaya visual 3D pixelated retro. Di dalam aplikasi ini, pengguna menemani karakter bernama Byan untuk mengenal siklus hidup pohon cemara dari awal hingga akhir, mulai dari menanam benih, merawat pohon hingga tumbuh dewasa, menebang, mengangkut hasil kayu dengan truk dinas kehutanan, sampai menanam kembali lahan untuk reboisasi.
 
