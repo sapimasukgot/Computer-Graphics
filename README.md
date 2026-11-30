@@ -68,9 +68,20 @@ Proyek simulasi edukasi 3D interaktif untuk mata kuliah Komputer Grafika yang di
 
 ## Tahapan Pengembangan 
 
-* Penataan kamera 3D pixelated, lingkungan pegunungan, dan model pohon cemara bertingkat.
-* Pembuatan karakter 3D Byan beserta animasi dasar dan fisika pohon tumbang.
-* Penambahan siklus siang dan malam dinamis, bintang malam, dan indikator waktu pada UI.
-* Pembuatan sistem kotak dialog bergaya retro dan naskah edukasi botani.
-* Penambahan model truk dinas kehutanan 3D dan animasi pengangkutan kayu untuk reboisasi.
-* Penambahan dialog pembuka, pengisian data tim pada jendela Credits, penyesuaian seluruh teks ke bahasa Inggris, dan perbaikan tampilan bilah atas.
+- feature/stage-1-environment-pine
+  Penataan kamera 3D pixelated, lingkungan pegunungan, dan model pohon cemara bertingkat.
+
+- feature/stage-2-byan-character
+  Pembuatan karakter 3D Byan beserta animasi dasar dan fisika pohon tumbang.
+
+- feature/stage-3-day-night-cycle
+  Penambahan siklus siang dan malam dinamis, bintang malam, dan indikator waktu pada UI.
+
+- feature/stage-4-dialogue-system
+  Pembuatan sistem kotak dialog bergaya retro dan naskah edukasi botani.
+
+- feature/stage-5-government-truck
+  Penambahan model truk dinas kehutanan 3D dan animasi pengangkutan kayu untuk reboisasi.
+
+- feature/stage-6-story-integration
+  Penambahan dialog pembuka, pengisian data tim pada jendela Credits, penyesuaian seluruh teks ke bahasa Inggris, dan perbaikan tampilan bilah atas.
