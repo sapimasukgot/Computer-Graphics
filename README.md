@@ -43,10 +43,10 @@ Proyek simulasi edukasi 3D interaktif untuk mata kuliah Komputer Grafika yang di
 
 ## Cara Menggunakan Simulasi
 
-1. Baca dialog sapaan awal dari Tibby di bagian atas layar.
+1. Baca dialog sapaan awal dari Byan di bagian atas layar.
 2. Klik tombol `Plant` untuk menanam benih cemara ke dalam tanah.
 3. Klik tombol `Water` sebanyak 3 kali sampai pohon cemara tumbuh besar dan dewasa.
-4. Klik tombol `Chop` agar Tibby menebang pohon tersebut hingga jatuh menjadi gelondongan kayu.
+4. Klik tombol `Chop` agar Byan menebang pohon tersebut hingga jatuh menjadi gelondongan kayu.
 5. Klik tombol `Transport Wood` untuk memanggil truk dinas kehutanan dan mengangkut kayu ke bak truk.
 6. Setelah truk pergi, klik tombol `Plant Again` untuk menanam benih baru sebagai langkah reboisasi.
 7. Gunakan tombol waktu di kanan atas layar (`Morning`, `Afternoon`, `Sunset`, `Night`) untuk mengatur waktu secara otomatis atau manual, tombol `Credits` untuk melihat daftar anggota tim, dan tombol `Exit` untuk keluar dari simulasi.
